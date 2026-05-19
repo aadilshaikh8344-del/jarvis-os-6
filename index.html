@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JARVIS OS">
+<meta name="theme-color" content="#050a12">
+<title>JARVIS OS v6</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#050a12;--surface:#090f1a;--card:#0d1624;--card2:#111d2e;
+  --border:rgba(0,200,255,0.13);--borderb:rgba(0,200,255,0.4);
+  --cyan:#00c8ff;--gold:#ffc94d;--green:#00e87a;--red:#ff3d5a;--purple:#a78bfa;
+  --text:#b8d4e8;--tb:#ddeeff;--muted:#3d5a70;--muted2:#1a2535;
+  --fm:ui-monospace,'JetBrains Mono','Courier New',monospace;
+  --fb:system-ui,'DM Sans',sans-serif;
+  --fd:'Arial Black','Rajdhani',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--fb);overflow:hidden}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--muted2);border-radius:3px}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:430px;margin:0 auto;background:var(--bg);overflow:hidden}
+
+/* HEADER */
+#hdr{flex-shrink:0;padding:9px 14px 7px;background:rgba(5,10,18,0.97);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--fm);font-size:13px;color:var(--cyan);letter-spacing:3px;display:flex;align-items:center;gap:7px}
+.logo-b{color:var(--gold)}
+.online{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hdr-r{text-align:right}
+.hdr-xp{font-family:var(--fm);font-size:11px;color:var(--cyan)}
+.hdr-sub{font-size:9px;color:var(--muted);letter-spacing:.8px}
+
+/* NAV */
+#nav{flex-shrink:0;background:rgba(5,10,18,0.98);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr)}
+.nb{background:none;border:none;color:var(--muted);font-family:var(--fb);font-size:8px;padding:7px 2px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:color .2s;letter-spacing:.4px;text-transform:uppercase;font-weight:500;position:relative}
+.nb.on{color:var(--cyan)}
+.nb.on::after{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--cyan);border-radius:0 0 2px 2px;box-shadow:0 0 6px var(--cyan)}
+.nb-ic{font-size:15px;line-height:1}
+
+/* CONTENT */
+#content{flex:1;overflow-y:auto;padding:10px 10px 4px}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:12px;margin-bottom:9px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,200,255,.2),transparent)}
+.ct{font-family:var(--fm);font-size:9px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.ct-left{display:flex;align-items:center;gap:5px}
+.ct-left::before{content:'';width:10px;height:1px;background:var(--cyan);opacity:.6}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+
+/* STAT MINI */
+.sm{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px;text-align:center;cursor:pointer;transition:border-color .2s;position:relative}
+.sm:hover,.sm:active{border-color:rgba(0,200,255,.4)}
+.sv{font-family:var(--fm);font-size:17px;line-height:1;margin-bottom:3px}
+.sl{font-size:8px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.sm-hint{font-size:7px;color:rgba(0,200,255,.4);margin-top:2px}
+
+/* XP BAR */
+.xb{height:7px;background:rgba(255,255,255,.04);border-radius:4px;overflow:hidden}
+.xi{height:100%;border-radius:4px;background:linear-gradient(90deg,rgba(0,200,255,.4),var(--cyan),rgba(255,201,77,.6));transition:width .6s ease;position:relative;overflow:hidden}
+.xi::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);animation:shim 2.5s infinite}
+@keyframes shim{0%{transform:translateX(-200%)}100%{transform:translateX(200%)}}
+
+/* BAR ROW */
+.br-row{margin:5px 0}
+.br-top{display:flex;justify-content:space-between;margin-bottom:3px}
+.br-lbl{font-size:11px;color:var(--muted)}
+.br-val{font-family:var(--fm);font-size:11px}
+.br-bg{height:4px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden}
+.br-fill{height:100%;border-radius:2px;transition:width .5s}
+
+/* BADGES */
+.badge{font-family:var(--fm);font-size:8px;padding:2px 5px;border-radius:3px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;display:inline-block}
+.b-red{background:rgba(255,61,90,.12);color:var(--red);border:1px solid rgba(255,61,90,.25)}
+.b-cyan{background:rgba(0,200,255,.08);color:var(--cyan);border:1px solid rgba(0,200,255,.2)}
+.b-gold{background:rgba(255,201,77,.1);color:var(--gold);border:1px solid rgba(255,201,77,.25)}
+.b-green{background:rgba(0,232,122,.08);color:var(--green);border:1px solid rgba(0,232,122,.2)}
+.b-gray{background:rgba(255,255,255,.04);color:var(--muted);border:1px solid rgba(255,255,255,.08)}
+
+/* BUTTONS */
+.btn{background:rgba(0,200,255,.06);border:1px solid var(--borderb);border-radius:8px;color:var(--cyan);font-family:var(--fd);font-size:12px;font-weight:700;letter-spacing:1px;padding:9px 12px;cursor:pointer;transition:all .15s;text-transform:uppercase;width:100%;display:flex;align-items:center;justify-content:center;gap:5px}
+.btn:hover,.btn:active{background:rgba(0,200,255,.15)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-gold{border-color:rgba(255,201,77,.4);color:var(--gold);background:rgba(255,201,77,.05)}
+.btn-gold:hover,.btn-gold:active{background:rgba(255,201,77,.14)}
+.btn-green{border-color:rgba(0,232,122,.3);color:var(--green);background:rgba(0,232,122,.04)}
+.btn-green:hover,.btn-green:active{background:rgba(0,232,122,.12)}
+.btn-red{border-color:rgba(255,61,90,.3);color:var(--red);background:rgba(255,61,90,.04)}
+.btn-sm{padding:5px 9px;font-size:10px}
+.btn-xs{padding:3px 7px;font-size:9px}
+.btn-auto{width:auto}
+
+/* TASK */
+.task{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.task:last-child{border-bottom:none}
+.task-cb{width:17px;height:17px;border:1px solid var(--borderb);border-radius:4px;cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;background:none;font-size:10px;color:transparent;transition:all .15s}
+.task-cb.done{background:var(--cyan);border-color:var(--cyan);color:#000;font-weight:700}
+.task-body{flex:1;min-width:0}
+.task-text{font-size:13px;color:var(--text);line-height:1.4;word-break:break-word;background:none;border:none;outline:none;font-family:var(--fb);width:100%}
+.task-text.done{text-decoration:line-through;color:var(--muted)}
+.task-due{font-size:9px;font-family:var(--fm);margin-top:2px}
+.task-due.ov{color:var(--red)}
+.task-due.dt{color:var(--gold)}
+.task-due.ok{color:var(--muted)}
+.del-btn{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 2px;opacity:0;line-height:1;flex-shrink:0}
+.task:hover .del-btn,.task:active .del-btn{opacity:.7}
+.del-btn:hover{color:var(--red)}
+
+/* ALERTS */
+.al{border-radius:7px;padding:8px 10px;margin-bottom:6px;font-size:11px;display:flex;gap:7px;align-items:flex-start;line-height:1.5;position:relative}
+.al-x{position:absolute;top:5px;right:7px;background:none;border:none;cursor:pointer;font-size:13px;opacity:.4;color:inherit;line-height:1;padding:0}
+.al-x:hover{opacity:1}
+.al-danger{background:rgba(255,61,90,.07);border:1px solid rgba(255,61,90,.2);color:#ff8099}
+.al-warn{background:rgba(255,201,77,.07);border:1px solid rgba(255,201,77,.2);color:#ffd980}
+.al-info{background:rgba(0,200,255,.05);border:1px solid rgba(0,200,255,.15);color:#7ad8f0}
+.al-success{background:rgba(0,232,122,.05);border:1px solid rgba(0,232,122,.15);color:#5dead0}
+
+/* LEVEL RING */
+.lr{width:68px;height:68px;border-radius:50%;border:2px solid var(--cyan);background:radial-gradient(circle,rgba(0,200,255,.08),transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.ln{font-family:var(--fm);font-size:22px;color:var(--cyan);line-height:1}
+.lt{font-size:8px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+
+/* MATRIX */
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.quad{border-radius:8px;padding:9px;min-height:90px}
+.q1{background:rgba(255,61,90,.05);border:1px solid rgba(255,61,90,.2)}
+.q2{background:rgba(0,200,255,.03);border:1px solid rgba(0,200,255,.15)}
+.q3{background:rgba(255,201,77,.04);border:1px solid rgba(255,201,77,.15)}
+.q4{background:rgba(61,90,112,.06);border:1px solid rgba(61,90,112,.2)}
+.quad-label{font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;font-family:var(--fm)}
+.q1 .quad-label{color:var(--red)}.q2 .quad-label{color:var(--cyan)}.q3 .quad-label{color:var(--gold)}.q4 .quad-label{color:var(--muted)}
+.quad-item{font-size:10px;color:var(--text);padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04);line-height:1.35;cursor:pointer;display:flex;align-items:center;gap:3px}
+.quad-item:last-child{border-bottom:none}
+.quad-item.done{text-decoration:line-through;opacity:.3}
+.quad-item.ov-item{color:var(--red)}
+
+/* RPG */
+.rpg-row{display:flex;align-items:center;gap:8px;margin:5px 0;cursor:pointer}
+.rpg-name{font-size:11px;color:var(--text);width:110px;flex-shrink:0}
+.rpg-bar-bg{flex:1;height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden}
+.rpg-bar-fill{height:100%;border-radius:3px;transition:width .4s}
+.rpg-val{font-family:var(--fm);font-size:11px;width:24px;text-align:right;flex-shrink:0}
+
+/* ACHIEVEMENT */
+.ach{display:flex;align-items:center;gap:9px;padding:8px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);margin-bottom:5px;cursor:pointer;position:relative}
+.ach.locked{opacity:.45;filter:grayscale(.6)}
+.ach-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-family:var(--fm)}
+.ach-name{font-size:12px;color:var(--tb);font-weight:500}
+.ach-desc{font-size:10px;color:var(--muted);margin-top:1px}
+.ach-xp{font-family:var(--fm);font-size:10px;color:var(--gold);margin-left:auto;white-space:nowrap;padding-right:18px}
+.ach-del{position:absolute;top:6px;right:6px;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;opacity:0;padding:0}
+.ach:hover .ach-del,.ach:active .ach-del{opacity:.7}
+
+/* CALENDAR */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-nav-btn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:5px;color:var(--text);font-size:16px;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cal-nav-btn:hover{background:rgba(0,200,255,.1);border-color:var(--borderb);color:var(--cyan)}
+.cal-month{font-family:var(--fm);font-size:11px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-dl{font-family:var(--fm);font-size:7px;color:var(--muted2);text-align:center}
+.cd{aspect-ratio:1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:8px;cursor:pointer;user-select:none;transition:transform .1s}
+.cd:active{transform:scale(1.15)}
+.cd.hit{background:var(--cyan);color:#000}
+.cd.miss{background:rgba(255,61,90,.12);color:rgba(255,61,90,.6);border:1px solid rgba(255,61,90,.15)}
+.cd.fut{background:rgba(255,255,255,.03);color:var(--muted2);cursor:default}
+.cd.today-mark{outline:1px solid rgba(255,201,77,.6)}
+
+/* SUBJECT */
+.subj-row{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.subj-row:last-child{border-bottom:none}
+.subj-name{font-size:12px;color:var(--text);flex:1;background:none;border:none;outline:none;font-family:var(--fb);min-width:0}
+.subj-bar-bg{width:55px;height:4px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;flex-shrink:0;cursor:pointer}
+.subj-bar-fill{height:100%;border-radius:2px}
+.subj-hrs{font-family:var(--fm);font-size:9px;width:38px;text-align:right;flex-shrink:0;line-height:1.2}
+.subj-sel{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:var(--fb);font-size:9px;padding:2px 3px;outline:none;cursor:pointer}
+.subj-del{background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;opacity:0;padding:0}
+.subj-row:hover .subj-del,.subj-row:active .subj-del{opacity:.7}
+
+/* CHAT */
+.chat-ai{background:rgba(0,200,255,.04);border:1px solid rgba(0,200,255,.12);border-left:2px solid var(--cyan);border-radius:3px 10px 10px 10px;padding:9px 11px;font-size:12px;color:var(--text);margin-bottom:9px;line-height:1.65;white-space:pre-wrap}
+.chat-user{background:rgba(255,201,77,.07);border:1px solid rgba(255,201,77,.15);border-radius:10px 10px 3px 10px;padding:8px 10px;font-size:12px;color:var(--text);margin-bottom:8px;line-height:1.5;max-width:90%;margin-left:auto}
+.thinking{font-family:var(--fm);font-size:10px;color:var(--cyan);padding:5px 0;display:flex;align-items:center;gap:5px}
+.th-dot{width:4px;height:4px;border-radius:50%;background:var(--cyan);animation:bk 1.2s infinite}
+.th-dot:nth-child(2){animation-delay:.2s}.th-dot:nth-child(3){animation-delay:.4s}
+@keyframes bk{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* INPUT */
+.inp{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:var(--fb);font-size:13px;padding:8px 10px;width:100%;outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--borderb)}
+.inp::placeholder{color:var(--muted)}
+.sel{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:var(--fb);font-size:12px;padding:8px 6px;outline:none;cursor:pointer}
+.row{display:flex;gap:6px;margin-bottom:7px;align-items:center}
+.row .inp{flex:1}
+
+/* SLIDER */
+.sl-row{display:flex;align-items:center;gap:9px;margin:6px 0}
+.sl-lbl{font-size:11px;color:var(--text);width:105px;flex-shrink:0}
+.sl-input{flex:1;-webkit-appearance:none;height:5px;background:rgba(255,255,255,.07);border-radius:3px;outline:none;cursor:pointer;accent-color:var(--cyan)}
+.sl-input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--cyan);cursor:pointer}
+.sl-val{font-family:var(--fm);font-size:11px;width:36px;text-align:right;flex-shrink:0}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.overlay.show{display:flex}
+.modal{background:var(--card2);border:1px solid var(--border);border-top-left-radius:16px;border-top-right-radius:16px;padding:20px 16px 36px;width:100%;max-width:430px;max-height:90vh;overflow-y:auto}
+.modal-title{font-family:var(--fm);font-size:11px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.modal-x{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;padding:0}
+.modal-x:hover{color:var(--text)}
+.pf{margin-bottom:10px}
+.pf label{font-size:10px;color:var(--muted);font-family:var(--fm);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:4px}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
+.chip{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;color:var(--text);font-size:10px;padding:4px 9px;cursor:pointer;white-space:nowrap}
+.chip:hover,.chip:active{background:rgba(0,200,255,.08);border-color:var(--borderb);color:var(--cyan)}
+
+/* TOAST */
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:rgba(0,200,255,.15);border:1px solid var(--borderb);border-radius:14px;padding:6px 16px;font-family:var(--fm);font-size:11px;color:var(--cyan);z-index:9998;display:none;white-space:nowrap;pointer-events:none}
+
+/* XP LOG */
+.xp-log-item{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11px}
+.xp-log-item:last-child{border-bottom:none}
+.xp-log-src{color:var(--text)}
+.xp-log-time{color:var(--muted);font-family:var(--fm);font-size:9px}
+.xp-log-val{color:var(--gold);font-family:var(--fm);font-weight:bold}
+
+/* XP CHART */
+.xp-chart-wrap{display:flex;align-items:flex-end;gap:4px;height:90px;padding:0 2px;margin-bottom:4px}
+.xp-col-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;cursor:pointer}
+.xp-col{border-radius:3px 3px 0 0;width:100%;min-height:2px;transition:height .3s}
+.xp-col-lbl{font-family:var(--fm);font-size:8px}
+.xp-col-val{font-family:var(--fm);font-size:8px;min-height:11px}
+
+/* STAT BOOST EDITOR */
+.stat-boost-row{display:flex;align-items:center;gap:6px;margin:4px 0}
+.stat-boost-name{font-size:11px;color:var(--text);width:90px;flex-shrink:0}
+.stat-boost-toggle{width:20px;height:20px;border-radius:4px;border:1px solid var(--borderb);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;flex-shrink:0}
+.stat-boost-toggle.on{background:var(--cyan);color:#000;font-weight:700}
+.stat-boost-inp{width:52px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:4px;color:var(--gold);font-family:var(--fm);font-size:11px;text-align:center;padding:3px;outline:none}
+
+/* QUICK LOG ITEM */
+.ql-item{display:flex;align-items:center;gap:6px;padding:7px 8px;background:var(--surface);border:1px solid var(--border);border-radius:7px;margin-bottom:5px}
+.ql-name{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:var(--fb);font-size:12px;min-width:0}
+.ql-xp-inp{width:44px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:4px;color:var(--gold);font-family:var(--fm);font-size:11px;text-align:center;padding:3px;outline:none}
+.ql-xp-inp:focus{border-color:rgba(255,201,77,.4)}
+.ql-log-btn{background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.2);border-radius:5px;color:var(--cyan);font-family:var(--fd);font-size:10px;font-weight:700;padding:4px 8px;cursor:pointer;white-space:nowrap}
+.ql-log-btn:hover,.ql-log-btn:active{background:rgba(0,200,255,.2)}
+.ql-edit-btn{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0 2px;flex-shrink:0}
+.ql-edit-btn:hover{color:var(--cyan)}
+.ql-del{background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer;opacity:0;flex-shrink:0;line-height:1;padding:0}
+.ql-item:hover .ql-del,.ql-item:active .ql-del{opacity:.7}
+.ql-del:hover{color:var(--red)}
+
+/* STREAK PROTECTION */
+.streak-warn{background:rgba(255,61,90,.12);border:1px solid rgba(255,61,90,.4);border-radius:8px;padding:10px 12px;margin-bottom:9px;display:flex;align-items:center;gap:8px;animation:streakPulse 2s infinite}
+@keyframes streakPulse{0%,100%{border-color:rgba(255,61,90,.4)}50%{border-color:rgba(255,61,90,.8)}}
+.streak-warn-txt{font-size:12px;color:#ff8099;line-height:1.4;flex:1}
+.streak-warn-num{font-family:var(--fm);font-size:22px;color:var(--red);flex-shrink:0}
+
+/* MISSION BAR */
+.mission-row{display:flex;align-items:center;gap:8px;margin:5px 0}
+.mission-name{font-size:11px;color:var(--text);flex:1}
+.mission-bar-bg{width:90px;height:4px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;flex-shrink:0;cursor:pointer}
+.mission-bar-fill{height:100%;border-radius:2px;transition:width .4s}
+.mission-pct{font-family:var(--fm);font-size:10px;width:32px;text-align:right;flex-shrink:0}
+
+/* WEEK SCORE */
+.wscore{font-family:var(--fm);font-size:48px;font-weight:300;color:var(--cyan);text-align:center;line-height:1;padding:10px 0 3px;text-shadow:0 0 25px rgba(0,200,255,.3)}
+
+/* STREAK BTNS */
+.sbtn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:var(--text);font-size:20px;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sbtn:hover,.sbtn:active{background:rgba(0,200,255,.12);border-color:var(--borderb);color:var(--cyan)}
+.sdval{font-family:var(--fm);font-size:26px;color:var(--gold);min-width:52px;text-align:center}
+
+.divider{border:none;border-top:1px solid rgba(255,255,255,.05);margin:10px 0}
+.slab{font-family:var(--fm);font-size:9px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+.mh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.mi{flex:1}
+.mn{font-family:var(--fd);font-size:16px;font-weight:700;color:var(--tb);letter-spacing:1px}
+.ms{font-size:11px;color:var(--muted);margin-top:1px}
+.mxr{display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--muted)}
+.mxn{font-family:var(--fm);color:var(--cyan)}
+.text-center{text-align:center}
+.text-muted{color:var(--muted)}
+.flex-sb{display:flex;align-items:center;justify-content:space-between}
+
+/* EMOTION / RESISTANCE CHIPS */
+.chip-grid{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.e-chip{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:20px;color:var(--muted);font-size:10px;padding:5px 10px;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:var(--fb)}
+.e-chip:hover,.e-chip:active{border-color:var(--borderb);color:var(--cyan);background:rgba(0,200,255,.08)}
+.e-chip.on{background:rgba(0,200,255,.15);border-color:var(--cyan);color:var(--cyan);font-weight:600}
+.e-chip.r-on{background:rgba(255,201,77,.12);border-color:rgba(255,201,77,.5);color:var(--gold)}
+
+/* RESISTANCE TAG on task */
+.r-tag{font-family:var(--fm);font-size:8px;padding:2px 5px;border-radius:3px;background:rgba(255,201,77,.1);color:var(--gold);border:1px solid rgba(255,201,77,.25);white-space:nowrap;cursor:pointer;flex-shrink:0}
+.r-tag:hover{background:rgba(255,201,77,.2)}
+
+/* PRIORITY FLAG */
+.priority-flag{background:linear-gradient(135deg,rgba(167,139,250,.12),rgba(0,200,255,.06));border:1px solid rgba(167,139,250,.35);border-radius:9px;padding:9px 12px;margin-bottom:9px;display:flex;align-items:center;gap:10px}
+.priority-label{font-family:var(--fm);font-size:9px;color:var(--purple);letter-spacing:2px;text-transform:uppercase;flex-shrink:0}
+.priority-value{font-family:var(--fd);font-size:14px;color:var(--tb);font-weight:700;flex:1;letter-spacing:.5px}
+.priority-edit{background:none;border:1px solid rgba(167,139,250,.3);border-radius:5px;color:var(--purple);font-size:9px;padding:3px 7px;cursor:pointer;font-family:var(--fm);white-space:nowrap}
+.priority-edit:hover{background:rgba(167,139,250,.1)}
+
+/* SNAPSHOT FIELDS */
+.snap-inp{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--fb);font-size:12px;padding:6px 9px;width:100%;outline:none;transition:border-color .2s}
+.snap-inp:focus{border-color:var(--borderb)}
+.snap-inp::placeholder{color:var(--muted)}
+.snap-label{font-size:9px;color:var(--muted);font-family:var(--fm);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;display:block}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hdr">
+    <div class="logo">JARVIS<span class="logo-b">.OS</span><div class="online"></div></div>
+    <div class="hdr-r">
+      <div class="hdr-xp" id="hdr-xp">0 XP</div>
+      <div class="hdr-sub" id="hdr-sub">LVL 0 - 0 day streak</div>
+    </div>
+  </header>
+  <main id="content"></main>
+  <nav id="nav"></nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- MODALS -->
+<div class="overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-box">
+    <div class="modal-title">
+      <span id="modal-title-txt"></span>
+      <button class="modal-x" onclick="closeModal()">x</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// ============================================================
+// CONSTANTS
+// ============================================================
+var DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var STAT_KEYS = ['knowledge','focus','discipline','strength','communication','memory','peace'];
+var STAT_LABELS = {knowledge:'Knowledge',focus:'Focus',discipline:'Discipline',strength:'Strength',communication:'Communication',memory:'Memory',peace:'Peace'};
+var STAT_COLORS = {knowledge:'#00c8ff',focus:'#ffc94d',discipline:'#00c8ff',strength:'#00e87a',communication:'#ffc94d',memory:'#a78bfa',peace:'#00e87a'};
+var RISK_COLORS = {master:'#00e87a',strong:'#00e87a',solid:'#00c8ff',review:'#ffc94d',critical:'#ff3d5a'};
+var Q_XP = {Q1:50,Q2:30,Q3:20,Q4:10};
+
+function todayIdx(){ return (new Date().getDay()+6)%7; }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function getMonday(d){
+  var dt = new Date(d||Date.now());
+  var day = dt.getDay();
+  var diff = (day===0?-6:1-day);
+  var mon = new Date(dt); mon.setDate(dt.getDate()+diff);
+  return mon.toISOString().slice(0,10);
+}
+function linearLevel(xp){ return Math.floor((xp||0)/1000); }
+function linearProg(xp){ var rem=(xp||0)%1000; return {pct:Math.round(rem/10),cur:rem,need:1000}; }
+
+// ============================================================
+// DEFAULT STATE
+// ============================================================
+var DEF = {
+  name:'Future Dr. You', year:'Medical - Ayurveda - Year 1 of 3',
+  xp:0, streak:0,
+  // Body metrics with last-reset date
+  body:{ energy:0, sleep:0, studyHrs:0, focus:0, lastReset:'' },
+  // XP weekly chart - resets every Monday
+  xpWeek:{ weekStart:'', days:[0,0,0,0,0,0,0] },
+  // XP daily log - resets at midnight
+  xpLog:{ date:'', entries:[] },
+  // Calendar hits
+  calHits:{},
+  // Stats
+  stats:{knowledge:50,focus:50,discipline:50,strength:50,communication:30,memory:50,peace:50},
+  // Quick activities with custom stat boosts
+  acts:[
+    {id:1,name:'Study',xp:30,boosts:{knowledge:1.5,memory:0.8,focus:0.5}},
+    {id:2,name:'Workout',xp:25,boosts:{strength:1.5,discipline:0.8}},
+    {id:3,name:'Reading',xp:20,boosts:{knowledge:1.0,communication:0.5}},
+    {id:4,name:'Meditate',xp:15,boosts:{peace:1.5,focus:1.0}},
+    {id:5,name:'No Scroll',xp:20,boosts:{discipline:1.5,focus:0.8}},
+    {id:6,name:'Viva Prep',xp:20,boosts:{communication:1.5,knowledge:0.8,memory:0.5}}
+  ],
+  tasks:[
+    {id:1,text:'Anatomy - Cardiovascular System',q:'Q1',done:false,xp:50,due:''},
+    {id:2,text:'Morning workout + cold shower',q:'Q1',done:false,xp:50,due:''},
+    {id:3,text:'Biochemistry flashcards 30 min',q:'Q2',done:false,xp:30,due:''},
+    {id:4,text:'Read psychology chapter',q:'Q2',done:false,xp:30,due:''},
+    {id:5,text:'Reply to study group',q:'Q3',done:false,xp:20,due:''},
+    {id:6,text:'Social media scroll',q:'Q4',done:false,xp:10,due:''}
+  ],
+  subjects:[
+    {id:1,name:'Anatomy',hrsTotal:0,hrsWeek:0,weekStart:'',risk:'solid'},
+    {id:2,name:'Physiology',hrsTotal:0,hrsWeek:0,weekStart:'',risk:'review'},
+    {id:3,name:'Biochemistry',hrsTotal:0,hrsWeek:0,weekStart:'',risk:'critical'},
+    {id:4,name:'Pathology',hrsTotal:0,hrsWeek:0,weekStart:'',risk:'strong'},
+    {id:5,name:'Pharmacology',hrsTotal:0,hrsWeek:0,weekStart:'',risk:'review'},
+    {id:6,name:'Ayurvedic Principles',hrsTotal:0,hrsWeek:0,weekStart:'',risk:'master'},
+    {id:7,name:'Community Medicine',hrsTotal:0,hrsWeek:0,weekStart:'',risk:'review'}
+  ],
+  studyXPRate:10, // XP per hour, editable
+  patterns:[
+    {id:1,type:'info',msg:'Sleep below 6h hurts retention by 30 percent. Prioritize sleep tonight.'},
+    {id:2,type:'info',msg:'Workout days show higher focus scores. Keep the chain.'},
+    {id:3,type:'danger',msg:'Biochemistry is at critical risk. Needs 2h daily now.'}
+  ],
+  achievements:[
+    {id:1,name:'Iron Will',desc:'7-day streak',xp:200,unlocked:false,icon:'[7]'},
+    {id:2,name:'Unbreakable',desc:'14-day streak',xp:500,unlocked:false,icon:'[14]'},
+    {id:3,name:'Legend',desc:'30-day streak',xp:1500,unlocked:false,icon:'[30]'},
+    {id:4,name:'Study Machine',desc:'50 hours logged',xp:300,unlocked:false,icon:'[S]'},
+    {id:5,name:'Body Builder',desc:'20 workouts logged',xp:400,unlocked:false,icon:'[W]'},
+    {id:6,name:'Digital Monk',desc:'7-day no-scroll',xp:600,unlocked:false,icon:'[N]'}
+  ],
+  calYear:null, calMonth:null,
+  weeklyData:{wins:'',failures:'',brutalTruth:'',nextWeekFocus:'',weekScore:0},
+  // Daily snapshots for the current week - saved before midnight reset
+  weekHistory:{
+    weekStart:'',
+    days:[
+      {date:'',sleep:0,energy:0,studyHrs:0,focus:0,xp:0},
+      {date:'',sleep:0,energy:0,studyHrs:0,focus:0,xp:0},
+      {date:'',sleep:0,energy:0,studyHrs:0,focus:0,xp:0},
+      {date:'',sleep:0,energy:0,studyHrs:0,focus:0,xp:0},
+      {date:'',sleep:0,energy:0,studyHrs:0,focus:0,xp:0},
+      {date:'',sleep:0,energy:0,studyHrs:0,focus:0,xp:0},
+      {date:'',sleep:0,energy:0,studyHrs:0,focus:0,xp:0}
+    ]
+  },
+  mission:[
+    {id:1,label:'Medical Competence',pct:0,color:'#00c8ff'},
+    {id:2,label:'Physical Strength',pct:0,color:'#00e87a'},
+    {id:3,label:'Discipline System',pct:0,color:'#ffc94d'},
+    {id:4,label:'Communication',pct:0,color:'#ff3d5a'},
+    {id:5,label:'Memory and Focus',pct:0,color:'#a78bfa'}
+  ],
+  // UPDATE 1: Daily Snapshot - resets daily, history kept 30 days
+  snapshot:{ date:'', win:'', mistake:'', emotion:'' },
+  snapshotHistory:[],
+  // UPDATE 2: Resistance tags - stored with date and optional context
+  resistanceLog:[],
+  // UPDATE 3: Current Main Priority
+  currentPriority:''
+};
+
+// ============================================================
+// STATE MANAGEMENT
+// ============================================================
+var S;
+function loadState(){
+  try{
+    var sv = localStorage.getItem('jarvis-v6');
+    S = sv ? JSON.parse(sv) : JSON.parse(JSON.stringify(DEF));
+    // Ensure new fields exist if upgrading
+    if(!S.xpLog) S.xpLog = {date:'',entries:[]};
+    if(!S.body) S.body = {energy:0,sleep:0,studyHrs:0,focus:0,lastReset:''};
+    if(!S.xpWeek) S.xpWeek = {weekStart:'',days:[0,0,0,0,0,0,0]};
+    if(!S.studyXPRate) S.studyXPRate = 10;
+    if(!S.weekHistory) S.weekHistory = {weekStart:'',days:[0,1,2,3,4,5,6].map(function(){return {date:'',sleep:0,energy:0,studyHrs:0,focus:0,xp:0};})};
+    if(!S.snapshot) S.snapshot = {date:'',win:'',mistake:'',emotion:''};
+    if(!S.snapshotHistory) S.snapshotHistory = [];
+    if(!S.resistanceLog) S.resistanceLog = [];
+    if(S.currentPriority===undefined) S.currentPriority = '';
+    // Ensure tasks have resistance field
+    S.tasks.forEach(function(t){ if(!t.resistance) t.resistance=''; });
+    if(!S.weekHistory) S.weekHistory = JSON.parse(JSON.stringify(DEF.weekHistory));
+    if(!S.calHits) S.calHits = {};
+    S.subjects.forEach(function(s){ if(!s.hrsWeek) s.hrsWeek=0; if(!s.weekStart) s.weekStart=''; });
+  }catch(e){ S = JSON.parse(JSON.stringify(DEF)); }
+}
+function saveState(){ try{ localStorage.setItem('jarvis-v6',JSON.stringify(S)); }catch(e){} }
+
+// ============================================================
+// DAILY SNAPSHOT SYSTEM
+// ============================================================
+function saveDailySnapshot(){
+  var today = todayISO();
+  var mon = getMonday();
+  var dayI = todayIdx();
+  if(!S.weekHistory){
+    S.weekHistory = {weekStart:mon,days:[0,1,2,3,4,5,6].map(function(){return {date:'',sleep:0,energy:0,studyHrs:0,focus:0,xp:0};})};
+  }
+  if(S.weekHistory.weekStart !== mon){
+    S.weekHistory = {weekStart:mon,days:[0,1,2,3,4,5,6].map(function(){return {date:'',sleep:0,energy:0,studyHrs:0,focus:0,xp:0};})};
+  }
+  S.weekHistory.days[dayI] = {
+    date:today,
+    sleep:S.body.sleep||0,
+    energy:S.body.energy||0,
+    studyHrs:S.body.studyHrs||0,
+    focus:S.body.focus||0,
+    xp:(S.xpWeek.days[dayI]||0)
+  };
+  saveState();
+}
+
+// Also call snapshot when body metrics are manually saved
+function snapshotNow(){
+  saveDailySnapshot();
+}
+
+// ============================================================
+// DAILY / WEEKLY RESETS
+// ============================================================
+function runResets(){
+  var now = new Date();
+  var today = todayISO();
+  var monDate = getMonday();
+
+  // Body metrics - save snapshot before reset if new day
+  if(S.body.lastReset !== today){
+    if(S.body.lastReset && typeof saveDailySnapshot==='function') saveDailySnapshot();
+    S.body = {energy:0,sleep:0,studyHrs:0,focus:0,lastReset:today};
+  }
+
+  // XP daily log - reset if not today
+  if(S.xpLog.date !== today){
+    S.xpLog = {date:today, entries:[]};
+  }
+
+  // Daily snapshot - save to history before reset
+  if(S.snapshot.date && S.snapshot.date !== today){
+    if(S.snapshot.win||S.snapshot.mistake||S.snapshot.emotion){
+      S.snapshotHistory.unshift(JSON.parse(JSON.stringify(S.snapshot)));
+      if(S.snapshotHistory.length > 30) S.snapshotHistory = S.snapshotHistory.slice(0,30);
+    }
+    S.snapshot = {date:today, win:'', mistake:'', emotion:''};
+  }
+  if(!S.snapshot.date) S.snapshot.date = today;
+
+  // XP weekly chart - reset every Monday
+  if(S.xpWeek.weekStart !== monDate){
+    S.xpWeek = {weekStart:monDate, days:[0,0,0,0,0,0,0]};
+  }
+
+  // Subject weekly hours - reset if week changed
+  S.subjects.forEach(function(s){
+    if(s.weekStart !== monDate){ s.hrsWeek=0; s.weekStart=monDate; }
+  });
+
+  saveState();
+}
+
+// ============================================================
+// XP + STAT SYSTEM
+// ============================================================
+function addXP(amount, sourceName, targetDate){
+  var td = targetDate || todayISO();
+  var isToday = td === todayISO();
+  var mon = getMonday(td ? new Date(td) : null);
+  var dayIdx;
+  if(targetDate){
+    var d = new Date(targetDate);
+    dayIdx = (d.getDay()+6)%7;
+  } else {
+    dayIdx = todayIdx();
+  }
+
+  S.xp = (S.xp||0) + amount;
+
+  // Update weekly chart - only if same week
+  if(mon === S.xpWeek.weekStart){
+    S.xpWeek.days[dayIdx] = (S.xpWeek.days[dayIdx]||0) + amount;
+  }
+
+  // Log entry (today only)
+  if(isToday){
+    var now = new Date();
+    var timeStr = now.getHours()+':'+('0'+now.getMinutes()).slice(-2);
+    S.xpLog.entries.unshift({src:sourceName||'Activity',xp:amount,time:timeStr});
+    if(S.xpLog.entries.length > 30) S.xpLog.entries = S.xpLog.entries.slice(0,30);
+  }
+
+  // Mark calendar
+  S.calHits[td] = true;
+
+  saveState();
+}
+
+function applyBoosts(boosts){
+  if(!boosts) return;
+  for(var k in boosts){
+    if(S.stats[k] !== undefined){
+      S.stats[k] = (S.stats[k]||0) + (boosts[k]||0); // no cap - grows indefinitely
+    }
+  }
+  saveState();
+}
+
+function logActivity(act){
+  addXP(act.xp, act.name);
+  applyBoosts(act.boosts);
+  // Mark calendar
+  S.calHits[todayISO()] = true;
+  // Streak check
+  S.streak = (S.streak||0)+0; // streak managed separately
+  saveState();
+  showToast('+'+act.xp+' XP - '+act.name);
+  render();
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg){
+  var el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(function(){ el.style.display='none'; }, 2200);
+}
+
+// ============================================================
+// MODAL SYSTEM
+// ============================================================
+var _currentModal = null;
+function openModal(title, bodyHTML){
+  document.getElementById('modal-title-txt').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHTML;
+  document.getElementById('modal-overlay').classList.add('show');
+  _currentModal = title;
+}
+function openModalEl(title, el){
+  document.getElementById('modal-title-txt').textContent = title;
+  var body = document.getElementById('modal-body');
+  body.innerHTML = '';
+  body.appendChild(el);
+  document.getElementById('modal-overlay').classList.add('show');
+  _currentModal = title;
+}
+function closeModal(){
+  document.getElementById('modal-overlay').classList.remove('show');
+  _currentModal = null;
+}
+
+// ============================================================
+// NAV
+// ============================================================
+var _screen = 'hq';
+var NAV_ITEMS = [
+  {id:'hq',label:'HQ',icon:'[H]'},
+  {id:'tasks',label:'Tasks',icon:'[T]'},
+  {id:'stats',label:'Stats',icon:'[S]'},
+  {id:'study',label:'Study',icon:'[M]'},
+  {id:'review',label:'Review',icon:'[R]'}
+];
+
+function renderNav(){
+  var nav = document.getElementById('nav');
+  nav.innerHTML = '';
+  NAV_ITEMS.forEach(function(item){
+    var btn = document.createElement('button');
+    btn.className = 'nb'+((_screen===item.id)?' on':'');
+    btn.innerHTML = '<span class="nb-ic">'+item.icon+'</span>'+item.label;
+    btn.onclick = function(){ _screen=item.id; render(); };
+    nav.appendChild(btn);
+  });
+}
+
+// ============================================================
+// HEADER
+// ============================================================
+function renderHeader(){
+  var lv = linearLevel(S.xp);
+  document.getElementById('hdr-xp').textContent = S.xp.toLocaleString()+' XP';
+  document.getElementById('hdr-sub').textContent = 'LVL '+lv+' - '+S.streak+' day streak';
+}
+
+// ============================================================
+// HQ SCREEN
+// ============================================================
+function renderHQ(){
+  var lv = linearLevel(S.xp);
+  var prog = linearProg(S.xp);
+  var today = todayISO();
+  var now = new Date();
+  var hour = now.getHours();
+  // Streak protection: warn if no activity logged today after 21:00
+  var noActivityToday = S.xpLog.entries.length === 0;
+  var showStreakWarn = noActivityToday && hour >= 21;
+
+  var html = '';
+
+  // Streak warning
+  if(showStreakWarn){
+    html += '<div class="streak-warn">'
+      +'<div class="streak-warn-num">!</div>'
+      +'<div class="streak-warn-txt">No activity logged today. Log something now to protect your '+S.streak+'-day streak!</div>'
+      +'</div>';
+  }
+
+  // Identity card
+  html += '<div class="card" style="border-color:rgba(0,200,255,.25);background:linear-gradient(135deg,rgba(0,200,255,.04),var(--card))">'
+    +'<div class="mh">'
+    +'<div class="lr" onclick="openProfileModal()">'
+    +'<div class="ln">'+lv+'</div><div class="lt">Level</div>'
+    +'</div>'
+    +'<div class="mi">'
+    +'<div style="display:flex;align-items:center;gap:5px">'
+    +'<div class="mn">'+escHtml(S.name)+'</div>'
+    +'<span style="font-size:10px;color:var(--muted);cursor:pointer" onclick="openProfileModal()">[edit]</span>'
+    +'</div>'
+    +'<div class="ms" onclick="openProfileModal()" style="cursor:pointer">'+escHtml(S.year)+'</div>'
+    +'<div class="mxr"><span>XP to next level</span><span class="mxn">'+prog.cur+' / '+prog.need+'</span></div>'
+    +'<div style="margin-top:5px"><div class="xb"><div class="xi" style="width:'+prog.pct+'%"></div></div></div>'
+    +'</div></div>'
+    +'<div class="g2">'
+    +'<div class="sm" onclick="openStreakModal()"><div class="sv" style="color:var(--gold)">'+S.streak+'</div><div class="sl">Day Streak</div><div class="sm-hint">tap to edit</div></div>'
+    +'<div class="sm" onclick="openXPModal()"><div class="sv">'+S.xp.toLocaleString()+'</div><div class="sl">Total XP</div><div class="sm-hint">tap to edit</div></div>'
+    +'<div class="sm" onclick="openBodyModal()"><div class="sv" style="color:var(--green)">'+S.body.studyHrs+'h</div><div class="sl">Study Today</div><div class="sm-hint">tap to edit</div></div>'
+    +'<div class="sm" onclick="openBodyModal()"><div class="sv" style="color:var(--gold)">'+S.body.energy+'/10</div><div class="sl">Energy</div><div class="sm-hint">tap to edit</div></div>'
+    +'</div></div>';
+
+  // UPDATE 3: Priority Flag
+  var priLabel = S.currentPriority || 'Not Set - tap to choose';
+  html += '<div class="priority-flag">'
+    +'<span class="priority-label">Priority</span>'
+    +'<span class="priority-value">'+escHtml(priLabel)+'</span>'
+    +'<button class="priority-edit" onclick="openPriorityModal()">Change</button>'
+    +'</div>';
+
+  // Auto pattern check: priority vs behavior
+  if(S.currentPriority){
+    var loggedToday = S.xpLog.entries.length > 0;
+    var studyToday = S.xpLog.entries.some(function(e){ return e.src && e.src.toLowerCase().indexOf('study')>-1; });
+    var examPriority = S.currentPriority.toLowerCase().indexOf('exam')>-1 || S.currentPriority.toLowerCase().indexOf('revision')>-1;
+    if(examPriority && !studyToday && new Date().getHours() > 12){
+      html += '<div class="al al-warn"><span>^</span><span>Priority is <strong>'+escHtml(S.currentPriority)+'</strong> but no study logged yet today.</span></div>';
+    }
+    if(!loggedToday && new Date().getHours() > 21){
+      html += '<div class="al al-danger"><span>!</span><span>Streak at risk. Priority: <strong>'+escHtml(S.currentPriority)+'</strong>. Log something now.</span></div>';
+    }
+  }
+
+  // UPDATE 1: Daily Snapshot
+  var snap = S.snapshot || {win:'',mistake:'',emotion:''};
+  var EMOTIONS = ['Focused','Calm','Motivated','Tired','Overwhelmed','Anxious','Distracted','Frustrated','Confident','Drained'];
+  html += '<div class="card">'
+    +'<div class="ct"><div class="ct-left">Daily Snapshot</div>'
+    +'<span style="font-size:9px;color:var(--muted);font-family:var(--fm)">auto-resets midnight</span></div>'
+    +'<span class="snap-label">Biggest Win Today</span>'
+    +'<input class="snap-inp" id="snap-win" value="'+escHtml(snap.win||'')+'" placeholder="One line - what went right?" onblur="saveSnapshot()" />'
+    +'<span class="snap-label" style="margin-top:7px">Biggest Mistake Today</span>'
+    +'<input class="snap-inp" id="snap-mistake" value="'+escHtml(snap.mistake||'')+'" placeholder="One line - what went wrong?" onblur="saveSnapshot()" />'
+    +'<span class="snap-label" style="margin-top:7px">Main Emotion</span>'
+    +'<div class="chip-grid">';
+  EMOTIONS.forEach(function(em){
+    var on = snap.emotion === em ? ' on' : '';
+    html += '<button class="e-chip'+on+'" data-em="'+em+'" onclick="setEmotionEl(this)">'+em+'</button>';
+  });
+  html += '</div></div>';
+
+  // Daily XP Tracker - read-only display, deliberate delete only
+  var todayTotal = S.xpLog.entries.reduce(function(a,b){return a+b.xp;},0);
+  html += '<div class="card">'
+    +'<div class="ct"><div class="ct-left">Daily XP Tracker</div>'
+    +'<div style="display:flex;gap:5px;align-items:center">'
+    +'<span class="badge b-gold">+'+todayTotal+' XP today</span>'
+    +'<button class="btn btn-gold btn-xs btn-auto" onclick="openManualXPModal()">+ Add</button>'
+    +'</div></div>';
+  if(S.xpLog.entries.length === 0){
+    html += '<div style="text-align:center;color:var(--muted);font-size:12px;padding:8px 0">No XP logged today yet.<br>Use Quick Log or + Add above.</div>';
+  } else {
+    html += '<div style="font-size:9px;color:var(--muted);font-family:var(--fm);margin-bottom:6px">Today activity log - tap x to remove entry</div>';
+    S.xpLog.entries.slice(0,12).forEach(function(e,i){
+      html += '<div class="xp-log-item">'
+        +'<span class="xp-log-src">'+escHtml(e.src)+'</span>'
+        +'<span class="xp-log-time">'+e.time+'</span>'
+        +'<span class="xp-log-val">+'+e.xp+' XP</span>'
+        +'<button onclick="deleteXPEntry('+i+')" style="background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:0 2px;margin-left:4px;line-height:1" title="Remove this entry">x</button>'
+        +'</div>';
+    });
+    if(S.xpLog.entries.length > 12){
+      html += '<div style="text-align:center;font-size:10px;color:var(--muted);margin-top:4px">+'+( S.xpLog.entries.length-12)+' more entries</div>';
+    }
+  }
+  html += '</div>';
+
+  // Top 3 tasks
+  var top3 = S.tasks.filter(function(t){return t.q==='Q1'||t.q==='Q2';}).slice(0,3);
+  html += '<div class="card"><div class="ct"><div class="ct-left">Today\'s Top 3</div></div>';
+  top3.forEach(function(t){
+    var badgeCls = t.q==='Q1'?'b-red':'b-cyan';
+    html += '<div class="task">'
+      +'<div class="task-cb'+(t.done?' done':'')+ '" onclick="toggleTask('+t.id+')">'+(t.done?'v':'')+'</div>'
+      +'<div class="task-body"><div class="task-text'+(t.done?' done':'')+'">'+escHtml(t.text)+'</div></div>'
+      +'<span class="badge '+badgeCls+'">'+t.q+'</span>'
+      +'</div>';
+  });
+  html += '</div>';
+
+  // Quick Log
+  html += '<div class="card">'
+    +'<div class="ct"><div class="ct-left">Quick Log</div>'
+    +'<button class="btn btn-gold btn-xs btn-auto" onclick="addNewAct()">+ Add</button></div>';
+  S.acts.forEach(function(act){
+    html += '<div class="ql-item">'
+      +'<span style="font-family:var(--fm);font-size:11px;color:var(--muted);width:18px;flex-shrink:0">['+act.name[0]+']</span>'
+      +'<input class="ql-name" value="'+escHtml(act.name)+'" onblur="updateActName('+act.id+',this.value)" />'
+      +'<input class="ql-xp-inp" type="number" min="1" max="999" value="'+act.xp+'" onchange="updateActXP('+act.id+',this.value)" />'
+      +'<span style="font-size:10px;color:var(--muted)">xp</span>'
+      +'<button class="ql-edit-btn" onclick="openActBoostModal('+act.id+')" title="Edit stat boosts">[=]</button>'
+      +'<button class="ql-log-btn" onclick="logActById('+act.id+')">Log +'+act.xp+'</button>'
+      +'<button class="ql-del" onclick="deleteAct('+act.id+')">x</button>'
+      +'</div>';
+  });
+  html += '</div>';
+
+  // Patterns - auto-detect resistance patterns from last 7 days
+  var sevenDaysAgo = new Date(); sevenDaysAgo.setDate(sevenDaysAgo.getDate()-7);
+  var recentResistance = (S.resistanceLog||[]).filter(function(r){
+    return r.date && new Date(r.date) >= sevenDaysAgo;
+  });
+  var resistanceCounts = {};
+  recentResistance.forEach(function(r){
+    if(r.tag){ resistanceCounts[r.tag]=(resistanceCounts[r.tag]||0)+1; }
+  });
+  var autoPatterns = [];
+  Object.keys(resistanceCounts).forEach(function(tag){
+    if(resistanceCounts[tag]>=3){
+      autoPatterns.push({type:'warning',msg:'Resistance tag "'+tag+'" appeared '+resistanceCounts[tag]+'x this week. This is a behavioral pattern to discuss with JARVIS.'});
+    }
+  });
+  // Task resistance tags
+  var taskResistanceTags = S.tasks.filter(function(t){return t.resistance;}).map(function(t){return t.resistance;});
+  if(taskResistanceTags.length>=2){
+    var tagCounts = {};
+    taskResistanceTags.forEach(function(t){tagCounts[t]=(tagCounts[t]||0)+1;});
+    Object.keys(tagCounts).forEach(function(tag){
+      if(tagCounts[tag]>=2) autoPatterns.push({type:'info',msg:tag+' is tagged on '+tagCounts[tag]+' current tasks. May be blocking your Q1 work.'});
+    });
+  }
+
+  html += '<div class="card">'
+    +'<div class="ct"><div class="ct-left">Pattern Intel</div>'
+    +'<button class="btn btn-gold btn-xs btn-auto" onclick="openAddPatternModal()">+ Add</button></div>';
+  // Show auto-detected patterns first
+  autoPatterns.forEach(function(p){
+    var cls = {danger:'al-danger',warning:'al-warn',info:'al-info'}[p.type]||'al-info';
+    var icon = {danger:'!',warning:'^',info:'*'}[p.type]||'*';
+    html += '<div class="al '+cls+'"><span style="flex-shrink:0">'+icon+'</span><span>'+p.msg+'</span></div>';
+  });
+  S.patterns.forEach(function(p){
+    var cls = {danger:'al-danger',warning:'al-warn',info:'al-info',success:'al-success'}[p.type]||'al-info';
+    var icon = {danger:'!',warning:'^',info:'*',success:'ok'}[p.type]||'*';
+    html += '<div class="al '+cls+'"><span style="flex-shrink:0">'+icon+'</span><span>'+escHtml(p.msg)+'</span>'
+      +'<button class="al-x" onclick="deletePattern('+p.id+')">x</button></div>';
+  });
+  html += '</div>';
+
+  // Calendar
+  html += '<div class="card">'
+    +'<div class="ct"><div class="ct-left">Streak Calendar</div>'
+    +'<button class="btn btn-xs btn-auto" onclick="openStreakModal()">Edit Streak</button></div>'
+    + buildCalendarHTML()
+    +'</div>';
+
+  document.getElementById('content').innerHTML = html;
+}
+
+// ============================================================
+// TASKS SCREEN
+// ============================================================
+function renderTasks(){
+  var fil = window._taskFil||'all';
+  var today = todayISO();
+  var tasks = fil==='all'?S.tasks:S.tasks.filter(function(t){return t.q===fil;});
+  var done = S.tasks.filter(function(t){return t.done;}).length;
+  var overdue = tasks.filter(function(t){return t.due&&!t.done&&t.due<today;});
+
+  var html = '<div class="card">'
+    +'<div class="ct"><div class="ct-left">Add Task</div></div>'
+    +'<div class="row">'
+    +'<input class="inp" id="nt-txt" placeholder="New task..." />'
+    +'<select class="sel" id="nt-q" style="width:58px">'
+    +'<option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option>'
+    +'</select></div>'
+    +'<div class="row"><input class="inp" id="nt-due" type="date" style="flex:1;font-size:12px" />'
+    +'<span style="font-size:10px;color:var(--muted);white-space:nowrap">Due (opt.)</span></div>'
+    +'<button class="btn" onclick="addTask()">+ Add to Matrix</button>'
+    +'<div style="margin-top:7px;display:flex;align-items:center;justify-content:space-between">'
+    +'<span style="font-size:10px;color:var(--muted);font-family:var(--fm)">'+done+'/'+S.tasks.length+' done</span>'
+    +'<div style="display:flex;gap:3px">';
+  ['all','Q1','Q2','Q3','Q4'].forEach(function(f){
+    var active = fil===f;
+    html += '<button onclick="setTaskFil(\''+f+'\')" style="background:'+(active?'rgba(0,200,255,.1)':'none')+';border:1px solid '+(active?'rgba(0,200,255,.35)':'rgba(255,255,255,.08)')+';border-radius:4px;color:'+(active?'var(--cyan)':'var(--muted)')+';font-size:9px;padding:3px 6px;cursor:pointer;font-family:var(--fm)">'+f+'</button>';
+  });
+  html += '</div></div></div>';
+
+  // Overdue alert
+  if(overdue.length>0){
+    html += '<div class="card" style="border-color:rgba(255,61,90,.35)">'
+      +'<div class="ct"><div class="ct-left" style="color:var(--red)">! OVERDUE ('+overdue.length+')</div></div>';
+    overdue.forEach(function(t){
+      var daysLate = Math.round((new Date(today)-new Date(t.due))/86400000);
+      html += '<div class="al al-danger"><span>!</span><span>'+escHtml(t.text)+' - due '+t.due+' ('+daysLate+'d late)</span></div>';
+    });
+    html += '</div>';
+  }
+
+  // Matrix
+  var quads=[{k:'Q1',cl:'q1',l:'Q1 - Do Now'},{k:'Q2',cl:'q2',l:'Q2 - Schedule'},{k:'Q3',cl:'q3',l:'Q3 - Delegate'},{k:'Q4',cl:'q4',l:'Q4 - Eliminate'}];
+  html += '<div class="card"><div class="ct"><div class="ct-left">Eisenhower Matrix</div></div>'
+    +'<div class="matrix">';
+  quads.forEach(function(q){
+    var qt = S.tasks.filter(function(t){return t.q===q.k;});
+    html += '<div class="quad '+q.cl+'"><div class="quad-label">'+q.l+'</div>';
+    if(qt.length===0) html += '<div style="font-size:10px;color:var(--muted2);font-style:italic">Empty</div>';
+    qt.forEach(function(t){
+      var ov = t.due&&!t.done&&t.due<today;
+      html += '<div class="quad-item'+(t.done?' done':'')+(ov?' ov-item':'')+'" onclick="toggleTask('+t.id+')">'
+        +(t.done?'v ':'o ')+escHtml(t.text.slice(0,35))+(t.text.length>35?'...':'')+'</div>';
+    });
+    html += '</div>';
+  });
+  html += '</div></div>';
+
+  // All tasks
+  html += '<div class="card"><div class="ct"><div class="ct-left">All Tasks</div></div>';
+  tasks.forEach(function(t){
+    var ov = t.due&&!t.done&&t.due<today;
+    var dt = t.due&&!t.done&&t.due===today;
+    var dueCls = ov?'ov':dt?'dt':'ok';
+    html += '<div class="task" style="'+(ov?'border-color:rgba(255,61,90,.3);background:rgba(255,61,90,.02)':'')+'"">'
+      +'<div class="task-cb'+(t.done?' done':'')+ '" onclick="toggleTask('+t.id+')">'+(t.done?'v':'')+'</div>'
+      +'<div class="task-body">'
+      +'<div class="task-text'+(t.done?' done':'')+'" contenteditable="'+(t.done?'false':'true')+'" onblur="updateTaskText('+t.id+',this.innerText)">'+escHtml(t.text)+'</div>'
+      +'<div style="display:flex;align-items:center;gap:5px;margin-top:2px;flex-wrap:wrap">'
+      +'<input type="date" value="'+(t.due||'')+'" onchange="updateTaskDue('+t.id+',this.value)" style="background:none;border:none;color:'+(ov?'var(--red)':dt?'var(--gold)':'var(--muted)')+';font-size:9px;font-family:var(--fm);cursor:pointer;outline:none;padding:0" />'
+      +(ov?'<span class="badge b-red">OVERDUE</span>':'')
+      +(dt?'<span class="badge b-gold">DUE TODAY</span>':'')
+      +'</div></div>'
+      +'<select class="subj-sel" onchange="updateTaskQ('+t.id+',this.value)" style="width:52px;font-size:9px;padding:2px 3px">'
+      +['Q1','Q2','Q3','Q4'].map(function(q){return '<option'+(t.q===q?' selected':'')+'>'+q+'</option>';}).join('')
+      +'</select>'
+      +(t.resistance?'<span class="r-tag" onclick="openResistanceModal('+t.id+')" title="Resistance: '+escHtml(t.resistance)+'">'+escHtml(t.resistance)+'</span>':'<button class="r-tag" onclick="openResistanceModal('+t.id+')" style="background:rgba(255,255,255,.03);color:var(--muted2);border-color:rgba(255,255,255,.06)">R</button>')
+      +'<button class="del-btn" onclick="deleteTask('+t.id+')">x</button>'
+      +'</div>';
+  });
+  if(tasks.length===0) html += '<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px 0">No tasks.</div>';
+  html += '</div>';
+
+  document.getElementById('content').innerHTML = html;
+}
+
+// ============================================================
+// STATS SCREEN
+// ============================================================
+function renderStats(){
+  var radar = buildRadarSVG();
+  var todayIdx2 = todayIdx();
+  var maxXP = Math.max.apply(null,S.xpWeek.days.concat([1]));
+  var weekTotal = S.xpWeek.days.reduce(function(a,b){return a+b;},0);
+
+  var html = '<div class="card">'
+    +'<div class="ct"><div class="ct-left">Character Stats</div>'
+    +'<button class="btn btn-gold btn-xs btn-auto" onclick="openAllStatsModal()">Edit All</button></div>';
+  var maxStatVal = Math.max.apply(null, STAT_KEYS.map(function(k){return S.stats[k]||0;}).concat([100]));
+  STAT_KEYS.forEach(function(k){
+    var v = Math.round(S.stats[k]||0);
+    var pct = Math.round((v/maxStatVal)*100);
+    var col = STAT_COLORS[k];
+    html += '<div class="rpg-row" onclick="openStatModal(\''+k+'\')"><span class="rpg-name">'+STAT_LABELS[k]+'</span>'
+      +'<div class="rpg-bar-bg"><div class="rpg-bar-fill" style="width:'+pct+'%;background:linear-gradient(90deg,'+col+'44,'+col+')"></div></div>'
+      +'<span class="rpg-val" style="color:'+col+'">'+v+'</span></div>';
+  });
+  html += '<div style="font-size:9px;color:var(--muted);font-family:var(--fm);text-align:center;margin-top:5px">Stats grow beyond 100 - tap to edit - current max: '+Math.round(maxStatVal)+'</div></div>';
+
+  // Radar
+  html += '<div class="card"><div class="ct"><div class="ct-left">Stat Radar</div></div>'
+    +'<div style="display:flex;justify-content:center">'+radar+'</div></div>';
+
+  // XP Chart with weekly reset
+  html += '<div class="card">'
+    +'<div class="ct"><div class="ct-left">XP This Week</div>'
+    +'<span class="badge b-gold">'+weekTotal+' total</span></div>'
+    +'<div class="xp-chart-wrap">';
+  S.xpWeek.days.forEach(function(v,i){
+    var h = maxXP>0 ? Math.round((v/maxXP)*78) : 0;
+    var isToday3 = i===todayIdx2;
+    var color = isToday3?'linear-gradient(180deg,rgba(255,201,77,.9),rgba(255,201,77,.3))':'linear-gradient(180deg,rgba(0,200,255,.8),rgba(0,200,255,.2))';
+    var lblColor = isToday3?'var(--gold)':'var(--muted)';
+    html += '<div class="xp-col-wrap" onclick="openXPDayModal('+i+')">'
+      +'<div class="xp-col-val" style="color:'+(isToday3?'var(--gold)':'var(--cyan)')+'">'+v+'</div>'
+      +'<div class="xp-col" style="height:'+(h+2)+'px;background:'+color+'"></div>'
+      +'<div class="xp-col-lbl" style="color:'+lblColor+'">'+DAYS[i]+'</div>'
+      +'</div>';
+  });
+  html += '</div>'
+    +'<div style="font-size:9px;color:var(--muted);font-family:var(--fm);text-align:center">Resets every Monday - Tap bar to edit</div></div>';
+
+  // Body metrics
+  var bodyLastReset = S.body.lastReset ? 'Last reset: '+S.body.lastReset : 'Resets at midnight';
+  html += '<div class="card">'
+    +'<div class="ct"><div class="ct-left">Body Metrics</div>'
+    +'<button class="btn btn-xs btn-auto" onclick="openBodyModal()">Edit</button></div>'
+    +'<div style="font-size:9px;color:var(--muted);font-family:var(--fm);margin-bottom:8px">'+bodyLastReset+' - resets daily at midnight</div>';
+  [{l:'Sleep',v:S.body.sleep+'h',p:Math.round(S.body.sleep/9*100),c:'#ffc94d'},
+   {l:'Energy',v:S.body.energy+'/10',p:S.body.energy*10,c:'#00c8ff'},
+   {l:'Study Hours',v:S.body.studyHrs+'h',p:Math.min(100,S.body.studyHrs/8*100),c:'#00e87a'},
+   {l:'Focus Score',v:S.body.focus+'%',p:S.body.focus,c:'#a78bfa'}
+  ].forEach(function(b){
+    html += '<div class="br-row"><div class="br-top"><span class="br-lbl">'+b.l+'</span><span class="br-val" style="color:'+b.c+'">'+b.v+'</span></div>'
+      +'<div class="br-bg"><div class="br-fill" style="width:'+b.p+'%;background:linear-gradient(90deg,'+b.c+'44,'+b.c+')"></div></div></div>';
+  });
+  html += '</div>';
+
+  // Achievements
+  html += '<div class="card">'
+    +'<div class="ct"><div class="ct-left">Achievements</div>'
+    +'<button class="btn btn-gold btn-xs btn-auto" onclick="addAchievement()">+ Add</button></div>';
+  S.achievements.forEach(function(a){
+    html += '<div class="ach'+(a.unlocked?'':' locked')+'" onclick="toggleAch('+a.id+')">'
+      +'<div class="ach-icon" style="background:'+(a.unlocked?'rgba(255,201,77,.12)':'rgba(61,90,112,.12)')+'">'+a.icon+'</div>'
+      +'<div style="flex:1"><div class="ach-name">'+escHtml(a.name)+'</div><div class="ach-desc">'+escHtml(a.desc)+'</div></div>'
+      +'<div class="ach-xp">'+(a.unlocked?'+'+a.xp+' XP':'Locked')+'</div>'
+      +'<button class="ach-del" onclick="deleteAch(event,'+a.id+')">x</button>'
+      +'</div>';
+  });
+  html += '</div>';
+
+  document.getElementById('content').innerHTML = html;
+}
+
+// ============================================================
+// STUDY SCREEN
+// ============================================================
+function renderStudy(){
+  var today = todayISO();
+  var monDate = getMonday();
+
+  var html = '<div class="card">'
+    +'<div class="ct"><div class="ct-left">Subjects</div>'
+    +'<button class="btn btn-gold btn-xs btn-auto" onclick="openAddSubjectModal()">+ Add</button></div>'
+    +'<div style="font-size:9px;color:var(--muted);font-family:var(--fm);margin-bottom:8px">Shows total hours logged - tap bar to edit</div>';
+
+  S.subjects.forEach(function(sub){
+    var rc = RISK_COLORS[sub.risk]||'#00c8ff';
+    var maxHrs = Math.max(S.subjects.reduce(function(a,s){return Math.max(a,s.hrsTotal);},0.1),1);
+    var pct = Math.round((sub.hrsTotal/maxHrs)*100);
+    html += '<div class="subj-row">'
+      +'<input class="subj-name" value="'+escHtml(sub.name)+'" onblur="updateSubjectName('+sub.id+',this.value)" />'
+      +'<div class="subj-bar-bg" onclick="openSubjectModal('+sub.id+')">'
+      +'<div class="subj-bar-fill" style="width:'+pct+'%;background:linear-gradient(90deg,'+rc+'44,'+rc+')"></div></div>'
+      +'<div class="subj-hrs" style="color:'+rc+'">'
+      +'<div>'+sub.hrsTotal+'h total</div>'
+      +'<div style="font-size:8px;color:var(--muted)">'+sub.hrsWeek+'h this wk</div>'
+      +'</div>'
+      +'<select class="subj-sel" onchange="updateSubjectRisk('+sub.id+',this.value)">'
+      +['master','strong','solid','review','critical'].map(function(r){return '<option value="'+r+'"'+(sub.risk===r?' selected':'')+'>'+r+'</option>';}).join('')
+      +'</select>'
+      +'<button class="subj-del" onclick="deleteSubject('+sub.id+')">x</button>'
+      +'</div>';
+  });
+  html += '</div>';
+
+  // Exam risk
+  html += '<div class="card"><div class="ct"><div class="ct-left">Exam Risk Radar</div></div>';
+  var critical = S.subjects.filter(function(s){return s.risk==='critical';});
+  var review = S.subjects.filter(function(s){return s.risk==='review';});
+  var good = S.subjects.filter(function(s){return s.risk==='strong'||s.risk==='master';});
+  if(critical.length===0&&review.length===0&&good.length===0){
+    html += '<div style="color:var(--muted);font-size:12px">Add subjects and set their risk level above.</div>';
+  }
+  critical.forEach(function(s){ html += '<div class="al al-danger"><span>!</span><span><strong>'+escHtml(s.name)+' - CRITICAL.</strong> '+s.hrsTotal+'h logged. Needs 2h+ daily now.</span></div>'; });
+  review.forEach(function(s){ html += '<div class="al al-warn"><span>^</span><span><strong>'+escHtml(s.name)+' - WATCH.</strong> '+s.hrsTotal+'h logged. Needs revision rounds.</span></div>'; });
+  good.forEach(function(s){ html += '<div class="al al-success"><span>ok</span><span><strong>'+escHtml(s.name)+'</strong> - Good standing. '+s.hrsTotal+'h logged.</span></div>'; });
+  html += '</div>';
+
+  // Log session
+  var studyXPRate = S.studyXPRate||10;
+  html += '<div class="card"><div class="ct"><div class="ct-left">Log Study Session</div></div>'
+    +'<div style="font-size:11px;color:var(--muted);margin-bottom:8px">'
+    +'XP rate: <strong style="color:var(--gold)">'+studyXPRate+' XP/hr</strong> '
+    +'<button class="btn btn-gold btn-xs btn-auto" style="margin-left:6px" onclick="openStudyRateModal()">Edit Rate</button></div>'
+    +'<div class="row">'
+    +'<select class="sel" id="study-sel" style="flex:1">'
+    +'<option value="">Select subject...</option>'
+    +S.subjects.map(function(s){return '<option value="'+escHtml(s.name)+'">'+escHtml(s.name)+'</option>';}).join('')
+    +'</select>'
+    +'<input class="inp" id="study-hrs" type="number" min="0.5" max="16" step="0.5" placeholder="Hrs" style="width:60px" />'
+    +'</div>'
+    +'<button class="btn btn-green" onclick="logStudySession()">Log Session - Earn XP</button>';
+
+  // Study log history
+  var studyEntries = (S.xpLog.entries||[]).filter(function(e){return e.src&&e.src.startsWith('Study:');});
+  if(studyEntries.length>0){
+    html += '<div style="margin-top:8px">';
+    studyEntries.slice(0,5).forEach(function(e){
+      html += '<div class="xp-log-item"><span class="xp-log-src">'+escHtml(e.src)+'</span><span class="xp-log-time">'+e.time+'</span><span class="xp-log-val">+'+e.xp+' XP</span></div>';
+    });
+    html += '</div>';
+  }
+  html += '</div>';
+
+  document.getElementById('content').innerHTML = html;
+}
+
+// ============================================================
+// REVIEW SCREEN
+// ============================================================
+function renderReview(){
+  var rev = S.weeklyData;
+  var tasksDone = S.tasks.filter(function(t){return t.done;}).length;
+  var tasksTotal = S.tasks.length||1;
+  var taskScore = Math.round(tasksDone/tasksTotal*100);
+
+  // Use FULL WEEK data for score - not just today
+  var weekTotal = S.xpWeek.days.reduce(function(a,b){return a+b;},0);
+  var weekXPScore = Math.min(100,Math.round(weekTotal/1000*100)); // 1000 XP/week = 100%
+  // Average sleep from week history
+  var wh = S.weekHistory||{days:[]};
+  var sleptDays = wh.days.filter(function(d){return d&&d.sleep>0;});
+  var avgSleep = sleptDays.length>0 ? sleptDays.reduce(function(a,d){return a+d.sleep;},0)/sleptDays.length : S.body.sleep;
+  var sleepScore = Math.min(100,Math.round(avgSleep/8*100));
+  var avgStat = Math.round(STAT_KEYS.reduce(function(a,k){return a+(S.stats[k]||0);},0)/STAT_KEYS.length);
+  // Auto-compute from real week data
+  // displayScore computed below after avgStatPct is calculated
+  var displayScore = 0;
+
+  // avgStat: scale relative to maxStat so uncapped stats display correctly
+  var maxStat = Math.max.apply(null, STAT_KEYS.map(function(k){ return S.stats[k]||0; }).concat([100]));
+  var avgStatRaw = STAT_KEYS.reduce(function(a,k){return a+(S.stats[k]||0);},0)/STAT_KEYS.length;
+  var avgStatPct = Math.round((avgStatRaw/maxStat)*100);
+
+  // Recalculate with correct avgStat
+  var computed = Math.round(taskScore*0.25 + weekXPScore*0.3 + sleepScore*0.2 + avgStatPct*0.25);
+  displayScore = (rev.weekScore && rev.weekScore > 0) ? rev.weekScore : computed;
+
+  var html = '<div class="card" style="text-align:center">'
+    +'<div class="ct"><div class="ct-left">Weekly Score</div>'
+    +'<button class="btn btn-xs btn-auto" onclick="openEditReviewModal()">Edit Override</button></div>'
+    +'<div class="wscore">'+displayScore+'</div>'
+    +'<div style="font-family:var(--fm);font-size:10px;color:var(--muted);margin-bottom:10px">/ 100 - '+(displayScore>=80?'STRONG':displayScore>=65?'AVERAGE':'BELOW POTENTIAL')+' - read only</div>';
+
+  // Read-only bars - no onclick, no contenteditable
+  var bars = [
+    {l:'Task Completion',v:taskScore,c:'#00c8ff',raw:tasksDone+'/'+tasksTotal+' tasks'},
+    {l:'Week XP Progress',v:weekXPScore,c:'#ffc94d',raw:weekTotal+' XP this week'},
+    {l:'Sleep Quality',v:sleepScore,c:'#00e87a',raw:avgSleep.toFixed(1)+'h avg sleep'},
+    {l:'Avg Stat Level',v:avgStatPct,c:'#a78bfa',raw:Math.round(avgStatRaw)+' avg ('+Math.round(maxStat)+' max)'}
+  ];
+  bars.forEach(function(b){
+    html += '<div class="br-row"><div class="br-top"><span class="br-lbl">'+b.l+'</span>'
+      +'<span style="font-family:var(--fm);font-size:10px;color:'+b.c+'">'+b.v+'%</span>'
+      +'<span style="font-size:9px;color:var(--muted);margin-left:4px">('+b.raw+')</span></div>'
+      +'<div class="br-bg"><div class="br-fill" style="width:'+b.v+'%;background:linear-gradient(90deg,'+b.c+'44,'+b.c+')"></div></div></div>';
+  });
+  html += '<div style="font-family:var(--fm);font-size:10px;color:var(--gold);margin-top:6px">Week XP: '+weekTotal+' XP earned</div></div>';
+
+  // Generate button only - edit is in score card header
+  html += '<button class="btn btn-gold" style="margin-bottom:9px" onclick="generateAIReview()">Generate AI Weekly Review</button>';
+
+  // Review sections
+  var secs=[{l:'Wins This Week',k:'wins',c:'var(--green)'},{l:'Failures / Misses',k:'failures',c:'var(--red)'},
+    {l:'Brutal Truth',k:'brutalTruth',c:'var(--gold)'},{l:'Next Week Focus',k:'nextWeekFocus',c:'var(--cyan)'}];
+  html += '<div class="card">';
+  secs.forEach(function(sec,i){
+    html += '<div style="margin-bottom:11px">'
+      +'<div class="slab" style="color:'+sec.c+'">'+sec.l+'</div>'
+      +'<div style="font-size:13px;color:var(--text);line-height:1.6" contenteditable="true" onblur="updateReviewField(\''+sec.k+'\',this.innerText)">'
+      +escHtml(rev[sec.k]||'Tap to write...')+'</div></div>';
+    if(i<secs.length-1) html += '<hr class="divider">';
+  });
+  html += '</div>';
+
+  // ChatGPT context
+  html += '<div class="card" style="border-color:rgba(167,139,250,.3)">'
+    +'<div class="ct"><div class="ct-left" style="color:var(--purple)">Connect to ChatGPT</div></div>'
+    +'<div style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:10px">'
+    +'1. Tap button below<br>2. ChatGPT - Your Project - Settings - Custom Instructions<br>3. Paste it. Done permanently.</div>'
+    +'<button class="btn" style="border-color:rgba(167,139,250,.4);color:var(--purple);background:rgba(167,139,250,.06);margin-bottom:6px" onclick="openContextModal()">View My ChatGPT Context</button>'
+    +'<div style="font-size:10px;color:var(--muted);font-family:var(--fm);text-align:center">Update weekly to keep ChatGPT in sync</div>'
+    +'</div>';
+
+  document.getElementById('content').innerHTML = html;
+}
+
+// ============================================================
+// CALENDAR HTML BUILDER
+// ============================================================
+function buildCalendarHTML(){
+  var today = new Date();
+  var vy = S.calYear||today.getFullYear();
+  var vm = (S.calMonth!==null&&S.calMonth!==undefined)?S.calMonth:today.getMonth();
+  var dim = new Date(vy,vm+1,0).getDate();
+  var firstDay = (new Date(vy,vm,1).getDay()+6)%7;
+  var isCurrentM = vy===today.getFullYear()&&vm===today.getMonth();
+  var isFutureM = vy>today.getFullYear()||(vy===today.getFullYear()&&vm>today.getMonth());
+
+  function dKey(d){ return vy+'-'+('0'+(vm+1)).slice(-2)+'-'+('0'+d).slice(-2); }
+
+  var hits=0;
+  for(var dd=1;dd<=dim;dd++){ if(S.calHits[dKey(dd)])hits++; }
+
+  var html = '<div class="cal-nav">'
+    +'<button class="cal-nav-btn" onclick="calPrev()">&lt;</button>'
+    +'<div class="cal-month">'+MONTHS[vm]+' '+vy+'</div>'
+    +'<button class="cal-nav-btn" onclick="calNext()" style="opacity:'+(isFutureM?0.3:1)+'">&gt;</button>'
+    +'</div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">'
+    +'<span style="font-size:9px;color:var(--muted);font-family:var(--fm)">Tap day to toggle</span>'
+    +'<span class="badge b-gold">'+hits+' hits</span></div>'
+    +'<div class="cal-grid" style="margin-bottom:3px">'
+    +DAYS.map(function(d){return '<div class="cal-dl">'+d[0]+'</div>';}).join('')+'</div>'
+    +'<div class="cal-grid">';
+  for(var i=0;i<firstDay;i++) html += '<div class="cd fut"></div>';
+  for(var d=1;d<=dim;d++){
+    var key=dKey(d);
+    var isFuture=isFutureM||(isCurrentM&&d>today.getDate());
+    var isToday2=isCurrentM&&d===today.getDate();
+    var isHit=!!S.calHits[key];
+    var cls='cd '+(isFuture?'fut':isHit?'hit':'miss')+(isToday2?' today-mark':'');
+    var onclick=isFuture?'':' onclick="toggleCalDay(\''+key+'\')"';
+    html += '<div class="'+cls+'"'+onclick+'>'+d+'</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+// ============================================================
+// ACTION HANDLERS
+// ============================================================
+function toggleTask(id){
+  var t = S.tasks.find(function(t){return t.id===id;});
+  if(!t) return;
+  t.done = !t.done;
+  var xpDelta = t.done ? (Q_XP[t.q]||10) : -(Q_XP[t.q]||10);
+  t.xp = Q_XP[t.q]||10;
+  if(t.done){
+    addXP(xpDelta,'Task: '+t.text.slice(0,20));
+    showToast('+'+xpDelta+' XP');
+  } else {
+    S.xp = Math.max(0,S.xp+xpDelta);
+    saveState();
+  }
+  render();
+}
+
+function addTask(){
+  var txt=document.getElementById('nt-txt');
+  var qsel=document.getElementById('nt-q');
+  var due=document.getElementById('nt-due');
+  if(!txt||!txt.value.trim()) return;
+  var q=qsel?qsel.value:'Q1';
+  S.tasks.push({id:Date.now(),text:txt.value.trim(),q:q,done:false,xp:Q_XP[q]||10,due:due?due.value:''});
+  txt.value=''; if(due)due.value='';
+  saveState(); render();
+}
+
+function setTaskFil(f){ window._taskFil=f; render(); }
+function updateTaskText(id,v){ var t=S.tasks.find(function(t){return t.id===id;}); if(t){t.text=v;saveState();} }
+function updateTaskDue(id,v){ var t=S.tasks.find(function(t){return t.id===id;}); if(t){t.due=v;saveState();render();} }
+function updateTaskQ(id,v){ var t=S.tasks.find(function(t){return t.id===id;}); if(t){t.q=v;t.xp=Q_XP[v]||10;saveState();render();} }
+function deleteTask(id){ S.tasks=S.tasks.filter(function(t){return t.id!==id;}); saveState(); render(); }
+
+function logActById(id){
+  var act=S.acts.find(function(a){return a.id===id;});
+  if(act) logActivity(act);
+}
+function updateActName(id,v){ var a=S.acts.find(function(a){return a.id===id;}); if(a){a.name=v;saveState();} }
+function updateActXP(id,v){ var a=S.acts.find(function(a){return a.id===id;}); if(a){a.xp=parseInt(v)||a.xp;saveState();} }
+function addNewAct(){
+  S.acts.push({id:Date.now(),name:'New Activity',xp:15,boosts:{}});
+  saveState(); render();
+}
+function deleteAct(id){ S.acts=S.acts.filter(function(a){return a.id!==id;}); saveState(); render(); }
+
+function deleteXPEntry(idx){
+  if(!S.xpLog||!S.xpLog.entries) return;
+  var entry = S.xpLog.entries[idx];
+  if(!entry) return;
+  // Remove XP from total and from weekly chart
+  S.xp = Math.max(0,(S.xp||0)-entry.xp);
+  var ti = todayIdx();
+  S.xpWeek.days[ti] = Math.max(0,(S.xpWeek.days[ti]||0)-entry.xp);
+  S.xpLog.entries.splice(idx,1);
+  saveState(); render();
+  showToast('Entry removed');
+}
+
+function openManualXPModal(){
+  var div = document.createElement('div');
+  div.innerHTML = '<div class="pf"><label>Activity Name</label>'
+    +'<input class="inp" id="man-src" placeholder="e.g. Remembering Sloka, Walk, Reading" /></div>'
+    +'<div class="pf"><label>XP Amount</label>'
+    +'<input class="inp" id="man-xp" type="number" min="1" max="999" value="20" /></div>'
+    +'<div style="font-size:10px;color:var(--muted);margin-bottom:8px;line-height:1.6">'
+    +'Use this to log XP you earned but forgot to tap. Adds to today total.</div>'
+    +'<button class="btn btn-green" onclick="saveManualXP()">+ Add to Today</button>';
+  openModalEl('Add Manual XP Entry', div);
+}
+
+function saveManualXP(){
+  var src = document.getElementById('man-src');
+  var xpEl = document.getElementById('man-xp');
+  if(!src||!src.value.trim()||!xpEl) return;
+  var xp = Math.max(1,parseInt(xpEl.value)||1);
+  addXP(xp, src.value.trim());
+  closeModal(); render();
+  showToast('+'+xp+' XP added');
+}
+
+function deletePattern(id){ S.patterns=S.patterns.filter(function(p){return p.id!==id;}); saveState(); render(); }
+function toggleCalDay(key){
+  if(key === todayISO()){
+    S.calHits[key]=!S.calHits[key];
+    saveState(); render(); return;
+  }
+  // Store key globally so modal buttons can access it safely
+  window._calModalKey = key;
+  var isHit = !!S.calHits[key];
+  var div = document.createElement('div');
+
+  // Date label
+  var dateDiv = document.createElement('div');
+  dateDiv.style.cssText = 'font-size:12px;color:var(--text);margin-bottom:12px;font-family:var(--fm)';
+  dateDiv.textContent = 'Date: ' + key;
+  div.appendChild(dateDiv);
+
+  // Toggle hit button
+  var toggleWrap = document.createElement('div');
+  toggleWrap.style.marginBottom = '12px';
+  var toggleBtn = document.createElement('button');
+  toggleBtn.className = 'btn ' + (isHit ? 'btn-red' : 'btn-green');
+  toggleBtn.textContent = isHit ? 'Mark as Missed' : 'Mark as Hit';
+  toggleBtn.onclick = function(){ calToggleHit(window._calModalKey); };
+  toggleWrap.appendChild(toggleBtn);
+  div.appendChild(toggleWrap);
+
+  // Divider
+  var hr = document.createElement('hr');
+  hr.className = 'divider';
+  div.appendChild(hr);
+
+  // Label
+  var lbl = document.createElement('div');
+  lbl.style.cssText = 'font-size:11px;color:var(--muted);margin:10px 0 8px';
+  lbl.textContent = 'Add retroactive XP for this day:';
+  div.appendChild(lbl);
+
+  // Activity input
+  var actDiv = document.createElement('div');
+  actDiv.className = 'pf';
+  var actLbl = document.createElement('label');
+  actLbl.textContent = 'Activity / Label';
+  var actInp = document.createElement('input');
+  actInp.className = 'inp'; actInp.id = 'retro-src';
+  actInp.placeholder = 'e.g. Study 2h, Workout, Reading';
+  actDiv.appendChild(actLbl); actDiv.appendChild(actInp);
+  div.appendChild(actDiv);
+
+  // XP input
+  var xpDiv = document.createElement('div');
+  xpDiv.className = 'pf';
+  var xpLbl = document.createElement('label');
+  xpLbl.textContent = 'XP Amount';
+  var xpInp = document.createElement('input');
+  xpInp.className = 'inp'; xpInp.id = 'retro-xp';
+  xpInp.type = 'number'; xpInp.min = '1'; xpInp.max = '999'; xpInp.value = '30';
+  xpDiv.appendChild(xpLbl); xpDiv.appendChild(xpInp);
+  div.appendChild(xpDiv);
+
+  // Info text
+  var info = document.createElement('div');
+  info.style.cssText = 'font-size:10px;color:var(--muted);margin-bottom:8px;line-height:1.5';
+  info.textContent = 'Adds to total XP and updates the weekly chart if this date is in the current week.';
+  div.appendChild(info);
+
+  // Save button
+  var saveBtn = document.createElement('button');
+  saveBtn.className = 'btn btn-gold';
+  saveBtn.textContent = 'Add Retroactive XP';
+  saveBtn.onclick = function(){ saveRetroXP(window._calModalKey); };
+  div.appendChild(saveBtn);
+
+  openModalEl('Edit Day: ' + key, div);
+}
+
+function calToggleHit(key){
+  S.calHits[key]=!S.calHits[key];
+  saveState(); closeModal(); render();
+}
+
+function saveRetroXP(dateStr){
+  var src=document.getElementById('retro-src');
+  var xpEl=document.getElementById('retro-xp');
+  if(!xpEl) return;
+  var xp=Math.max(1,parseInt(xpEl.value)||1);
+  var label=(src&&src.value.trim())?src.value.trim():'Retroactive';
+
+  // Add to total XP
+  S.xp=(S.xp||0)+xp;
+
+  // Update weekly chart if same week
+  var mon=getMonday(new Date(dateStr));
+  if(mon===S.xpWeek.weekStart){
+    var d=new Date(dateStr);
+    var idx=(d.getDay()+6)%7;
+    S.xpWeek.days[idx]=(S.xpWeek.days[idx]||0)+xp;
+  }
+
+  // Mark calendar as hit
+  S.calHits[dateStr]=true;
+
+  // Add note to today log so you know what you added
+  var now=new Date();
+  var timeStr=now.getHours()+':'+('0'+now.getMinutes()).slice(-2);
+  S.xpLog.entries.unshift({src:'[Retro '+dateStr+'] '+label,xp:xp,time:timeStr});
+
+  saveState(); closeModal(); render();
+  showToast('+'+xp+' XP added for '+dateStr);
+}
+
+function calPrev(){
+  var vy=S.calYear||new Date().getFullYear();
+  var vm=(S.calMonth!==null&&S.calMonth!==undefined)?S.calMonth:new Date().getMonth();
+  if(vm===0){S.calYear=vy-1;S.calMonth=11;}else{S.calYear=vy;S.calMonth=vm-1;}
+  saveState(); render();
+}
+function calNext(){
+  var today=new Date();
+  var vy=S.calYear||today.getFullYear();
+  var vm=(S.calMonth!==null&&S.calMonth!==undefined)?S.calMonth:today.getMonth();
+  if(vy>today.getFullYear()||(vy===today.getFullYear()&&vm>=today.getMonth())) return;
+  if(vm===11){S.calYear=vy+1;S.calMonth=0;}else{S.calYear=vy;S.calMonth=vm+1;}
+  saveState(); render();
+}
+
+function toggleAch(id){ var a=S.achievements.find(function(a){return a.id===id;}); if(a){a.unlocked=!a.unlocked;saveState();render();} }
+function deleteAch(ev,id){ ev.stopPropagation(); S.achievements=S.achievements.filter(function(a){return a.id!==id;}); saveState(); render(); }
+function addAchievement(){
+  S.achievements.push({id:Date.now(),name:'New Achievement',desc:'Your milestone',xp:100,unlocked:false,icon:'[+]'});
+  saveState(); render();
+}
+
+function updateSubjectName(id,v){ var s=S.subjects.find(function(s){return s.id===id;}); if(s){s.name=v;saveState();} }
+function updateSubjectRisk(id,v){ var s=S.subjects.find(function(s){return s.id===id;}); if(s){s.risk=v;saveState();render();} }
+function deleteSubject(id){ S.subjects=S.subjects.filter(function(s){return s.id!==id;}); saveState(); render(); }
+
+function logStudySession(){
+  var sel=document.getElementById('study-sel');
+  var hrs=document.getElementById('study-hrs');
+  if(!sel||!sel.value||!hrs||!hrs.value) return;
+  var h=parseFloat(hrs.value);
+  if(h<=0) return;
+  var rate=S.studyXPRate||10;
+  var xp=Math.round(h*rate);
+  var sub=S.subjects.find(function(s){return s.name===sel.value;});
+  if(sub){
+    sub.hrsTotal=(sub.hrsTotal||0)+h;
+    sub.hrsWeek=(sub.hrsWeek||0)+h;
+  }
+  S.body.studyHrs=(S.body.studyHrs||0)+h;
+  addXP(xp,'Study: '+sel.value+' '+h+'h');
+  applyBoosts({knowledge:h*0.5,memory:h*0.3});
+  saveState(); render();
+  showToast('+'+xp+' XP - Study logged');
+  hrs.value='';
+}
+
+function updateWeekScore(v){ var n=parseInt(v)||0; S.weeklyData.weekScore=Math.max(0,Math.min(100,n)); saveState(); render(); }
+function updateReviewField(k,v){ S.weeklyData[k]=v; saveState(); }
+
+// ============================================================
+// MODALS
+// ============================================================
+function openProfileModal(){
+  var div = document.createElement('div');
+  div.innerHTML = '<div class="pf"><label>Name / Title</label><input class="inp" id="pm-name" value="'+escHtml(S.name)+'" /></div>'
+    +'<div class="pf"><label>Track / Year</label><input class="inp" id="pm-year" value="'+escHtml(S.year)+'" /></div>'
+    +'<button class="btn btn-green" style="margin-top:6px" onclick="saveProfile()">Save</button>';
+  openModalEl('Edit Profile', div);
+}
+function saveProfile(){
+  var n=document.getElementById('pm-name'); var y=document.getElementById('pm-year');
+  if(n) S.name=n.value; if(y) S.year=y.value;
+  saveState(); closeModal(); render();
+}
+
+function openStreakModal(){
+  var div=document.createElement('div');
+  div.innerHTML='<div style="text-align:center;padding:8px 0">'
+    +'<div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-family:var(--fm)">CURRENT STREAK</div>'
+    +'<div style="display:flex;align-items:center;justify-content:center;gap:12px">'
+    +'<button class="sbtn" onclick="S.streak=Math.max(0,S.streak-1);document.getElementById(\'streak-disp\').textContent=S.streak;saveState()">-</button>'
+    +'<div class="sdval" id="streak-disp">'+S.streak+'</div>'
+    +'<button class="sbtn" onclick="S.streak++;document.getElementById(\'streak-disp\').textContent=S.streak;saveState()">+</button>'
+    +'</div>'
+    +'<input type="range" class="sl-input" min="0" max="365" value="'+S.streak+'" style="width:100%;margin-top:12px" '
+    +'oninput="S.streak=parseInt(this.value);document.getElementById(\'streak-disp\').textContent=S.streak;saveState()" />'
+    +'</div>'
+    +'<button class="btn btn-gold" style="margin-top:8px" onclick="closeModal();render()">Save</button>';
+  openModalEl('Edit Streak', div);
+}
+
+function openXPModal(){
+  var div=document.createElement('div');
+  div.innerHTML='<div class="pf"><label>Total XP</label><input class="inp" id="xp-inp" type="number" value="'+S.xp+'" /></div>'
+    +'<div style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:8px">1000 XP = 1 Level. Level 10 = 10,000 XP. Level 100 = 100,000 XP.</div>'
+    +'<button class="btn btn-gold" onclick="S.xp=parseInt(document.getElementById(\'xp-inp\').value)||S.xp;saveState();closeModal();render()">Save</button>';
+  openModalEl('Edit Total XP', div);
+}
+
+function openBodyModal(){
+  var div=document.createElement('div');
+  function mkSlider(id,label,val,min,max,step,color){
+    return '<div class="sl-row"><span class="sl-lbl">'+label+'</span>'
+      +'<input class="sl-input" id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'" '
+      +'style="accent-color:'+color+'" oninput="document.getElementById(\''+id+'-v\').textContent=this.value" />'
+      +'<span class="sl-val" id="'+id+'-v" style="color:'+color+'">'+val+'</span></div>';
+  }
+  div.innerHTML=mkSlider('bm-energy','Energy (1-10)',S.body.energy,0,10,1,'#ffc94d')
+    +mkSlider('bm-sleep','Sleep (hours)',S.body.sleep,0,12,0.5,'#00c8ff')
+    +mkSlider('bm-study','Study Hours',S.body.studyHrs,0,16,0.5,'#00e87a')
+    +mkSlider('bm-focus','Focus Score',S.body.focus,0,100,1,'#a78bfa')
+    +'<div style="font-size:10px;color:var(--muted);margin:8px 0;font-family:var(--fm)">These reset to 0 every midnight.</div>'
+    +'<button class="btn btn-green" onclick="saveBodyMetrics()">Save</button>';
+  openModalEl('Body Metrics', div);
+}
+function saveBodyMetrics(){
+  S.body.energy=parseFloat(document.getElementById('bm-energy').value)||0;
+  S.body.sleep=parseFloat(document.getElementById('bm-sleep').value)||0;
+  S.body.studyHrs=parseFloat(document.getElementById('bm-study').value)||0;
+  S.body.focus=parseFloat(document.getElementById('bm-focus').value)||0;
+  S.body.lastReset=todayISO();
+  snapshotNow();
+  saveState(); closeModal(); render();
+}
+
+function openAllStatsModal(){
+  var div=document.createElement('div');
+  var html='';
+  STAT_KEYS.forEach(function(k){
+    var v=Math.round(S.stats[k]||0);
+    var c=STAT_COLORS[k];
+    html+='<div class="sl-row"><span class="sl-lbl">'+STAT_LABELS[k]+'</span>'
+      +'<input class="sl-input" id="st-'+k+'" type="range" min="0" max="999" step="1" value="'+v+'" '
+      +'style="accent-color:'+c+'" oninput="document.getElementById(\'stv-'+k+'\').textContent=this.value" />'
+      +'<span class="sl-val" id="stv-'+k+'" style="color:'+c+'">'+v+'</span></div>';
+  });
+  html+='<button class="btn btn-green" style="margin-top:8px" onclick="saveAllStats()">Save Stats</button>';
+  div.innerHTML=html;
+  openModalEl('Edit All Stats', div);
+}
+function saveAllStats(){
+  STAT_KEYS.forEach(function(k){ var el=document.getElementById('st-'+k); if(el) S.stats[k]=parseFloat(el.value)||0; });
+  saveState(); closeModal(); render();
+}
+
+function openStatModal(k){
+  var v=Math.round(S.stats[k]||0); var c=STAT_COLORS[k];
+  var div=document.createElement('div');
+  div.innerHTML='<div class="sl-row"><span class="sl-lbl">'+STAT_LABELS[k]+'</span>'
+    +'<input class="sl-input" id="single-stat" type="range" min="0" max="999" step="1" value="'+v+'" '
+    +'style="accent-color:'+c+'" oninput="document.getElementById(\'single-stat-v\').textContent=this.value" />'
+    +'<span class="sl-val" id="single-stat-v" style="color:'+c+'">'+v+'</span></div>'
+    +'<div style="font-size:10px;color:var(--muted);margin-top:6px;line-height:1.6">Auto-increases when you log activities that target this stat.<br>Use manual edit to correct values.</div>'
+    +'<button class="btn btn-gold" style="margin-top:8px" onclick="S.stats[\''+k+'\']=parseFloat(document.getElementById(\'single-stat\').value)||0;saveState();closeModal();render()">Save</button>';
+  openModalEl('Edit '+STAT_LABELS[k], div);
+}
+
+function openActBoostModal(id){
+  var act=S.acts.find(function(a){return a.id===id;});
+  if(!act) return;
+  var boosts=act.boosts||{};
+  var div=document.createElement('div');
+  var html='<div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.6">'
+    +'Choose which stats this activity improves and by how much (0.5 to 3.0 per log).</div>';
+  STAT_KEYS.forEach(function(k){
+    var active=boosts[k]!==undefined&&boosts[k]>0;
+    var val=boosts[k]||0.5;
+    var c=STAT_COLORS[k];
+    html+='<div class="stat-boost-row">'
+      +'<span class="stat-boost-name">'+STAT_LABELS[k]+'</span>'
+      +'<button class="stat-boost-toggle'+(active?' on':'')+'" id="sb-tog-'+k+'" onclick="toggleBoostKey(\''+id+'\',\''+k+'\')">'
+      +(active?'v':'')+'</button>'
+      +'<input class="stat-boost-inp" id="sb-val-'+k+'" type="number" min="0.5" max="3" step="0.5" value="'+val+'" style="display:'+(active?'block':'none')+'" />'
+      +'<span style="font-size:10px;color:'+c+'">'+STAT_LABELS[k]+'</span>'
+      +'</div>';
+  });
+  html+='<button class="btn btn-green" style="margin-top:10px" onclick="saveActBoosts('+id+')">Save Boosts</button>';
+  div.innerHTML=html;
+  openModalEl('Stat Boosts: '+act.name, div);
+}
+
+function toggleBoostKey(actId, k){
+  var tog=document.getElementById('sb-tog-'+k);
+  var inp=document.getElementById('sb-val-'+k);
+  if(!tog||!inp) return;
+  var isOn=tog.classList.contains('on');
+  if(isOn){ tog.classList.remove('on'); tog.textContent=''; inp.style.display='none'; }
+  else { tog.classList.add('on'); tog.textContent='v'; inp.style.display='block'; }
+}
+
+function saveActBoosts(id){
+  var act=S.acts.find(function(a){return a.id===id;});
+  if(!act) return;
+  var newBoosts={};
+  STAT_KEYS.forEach(function(k){
+    var tog=document.getElementById('sb-tog-'+k);
+    var inp=document.getElementById('sb-val-'+k);
+    if(tog&&tog.classList.contains('on')&&inp){
+      newBoosts[k]=Math.max(0.5,Math.min(3,parseFloat(inp.value)||0.5));
+    }
+  });
+  act.boosts=newBoosts;
+  saveState(); closeModal();
+  showToast('Boosts saved for '+act.name);
+}
+
+function openXPDayModal(idx){
+  var cur=S.xpWeek.days[idx]||0;
+  var label=DAYS[idx];
+  // Also allow retroactive date
+  var mon=new Date(S.xpWeek.weekStart||getMonday());
+  var dayDate=new Date(mon); dayDate.setDate(mon.getDate()+idx);
+  var dateStr=dayDate.toISOString().slice(0,10);
+
+  var div=document.createElement('div');
+  div.innerHTML='<div style="font-size:11px;color:var(--muted);margin-bottom:10px;font-family:var(--fm)">'+label+' ('+dateStr+')</div>'
+    +'<div class="pf"><label>XP Earned</label><input class="inp" id="xp-day-inp" type="number" min="0" max="9999" value="'+cur+'" /></div>'
+    +'<div class="pf"><label>Activity Label (optional)</label><input class="inp" id="xp-day-src" placeholder="e.g. Study + Workout" value="" /></div>'
+    +'<div style="font-size:10px;color:var(--muted);margin-bottom:8px;line-height:1.6">This updates the weekly chart and adds to your total XP.</div>'
+    +'<button class="btn btn-gold" onclick="saveXPDay('+idx+',\''+dateStr+'\')">Save</button>';
+  openModalEl('Edit XP: '+label, div);
+}
+
+function saveXPDay(idx, dateStr){
+  var inp=document.getElementById('xp-day-inp');
+  var src=document.getElementById('xp-day-src');
+  if(!inp) return;
+  var newVal=Math.max(0,parseInt(inp.value)||0);
+  var oldVal=S.xpWeek.days[idx]||0;
+  var diff=newVal-oldVal;
+  S.xpWeek.days[idx]=newVal;
+  S.xp=Math.max(0,(S.xp||0)+diff);
+  // Add retro log entry
+  if(diff>0&&src&&src.value.trim()){
+    // Mark calendar
+    S.calHits[dateStr]=true;
+  }
+  saveState(); closeModal(); render();
+  showToast('XP updated for '+DAYS[idx]);
+}
+
+function openAddPatternModal(){
+  var div=document.createElement('div');
+  div.innerHTML='<div class="pf"><label>Type</label>'
+    +'<select class="sel" id="pat-type" style="width:100%">'
+    +'<option value="info">Info</option><option value="danger">Danger</option>'
+    +'<option value="warning">Warning</option><option value="success">Success</option>'
+    +'</select></div>'
+    +'<div class="pf"><label>Message</label><textarea class="inp" id="pat-msg" rows="3" placeholder="Describe the pattern..." style="resize:none"></textarea></div>'
+    +'<button class="btn btn-gold" onclick="saveNewPattern()">+ Add Alert</button>';
+  openModalEl('Add Pattern Alert', div);
+}
+function saveNewPattern(){
+  var t=document.getElementById('pat-type'); var m=document.getElementById('pat-msg');
+  if(!m||!m.value.trim()) return;
+  S.patterns.push({id:Date.now(),type:t?t.value:'info',msg:m.value.trim()});
+  saveState(); closeModal(); render();
+}
+
+function openAddSubjectModal(){
+  var div=document.createElement('div');
+  div.innerHTML='<div class="pf"><label>Subject Name</label><input class="inp" id="new-subj" placeholder="e.g. Forensic Medicine" /></div>'
+    +'<button class="btn btn-gold" onclick="saveNewSubject()">+ Add Subject</button>';
+  openModalEl('Add Subject', div);
+}
+function saveNewSubject(){
+  var inp=document.getElementById('new-subj');
+  if(!inp||!inp.value.trim()) return;
+  S.subjects.push({id:Date.now(),name:inp.value.trim(),hrsTotal:0,hrsWeek:0,weekStart:getMonday(),risk:'review'});
+  saveState(); closeModal(); render();
+}
+
+function openSubjectModal(id){
+  var sub=S.subjects.find(function(s){return s.id===id;});
+  if(!sub) return;
+  var rc=RISK_COLORS[sub.risk]||'#00c8ff';
+  var div=document.createElement('div');
+  div.innerHTML='<div class="pf"><label>Total Hours Logged</label>'
+    +'<input class="inp" id="subj-hrs-total" type="number" min="0" step="0.5" value="'+sub.hrsTotal+'" /></div>'
+    +'<div class="pf"><label>This Week Hours</label>'
+    +'<input class="inp" id="subj-hrs-week" type="number" min="0" step="0.5" value="'+sub.hrsWeek+'" /></div>'
+    +'<div class="pf"><label>Risk Level</label>'
+    +'<select class="sel" id="subj-risk" style="width:100%">'
+    +['master','strong','solid','review','critical'].map(function(r){return '<option value="'+r+'"'+(sub.risk===r?' selected':'')+'>'+r+'</option>';}).join('')
+    +'</select></div>'
+    +'<button class="btn btn-green" onclick="saveSubjectEdit('+id+')">Save</button>';
+  openModalEl('Edit: '+sub.name, div);
+}
+function saveSubjectEdit(id){
+  var sub=S.subjects.find(function(s){return s.id===id;});
+  if(!sub) return;
+  var ht=document.getElementById('subj-hrs-total'); var hw=document.getElementById('subj-hrs-week'); var rk=document.getElementById('subj-risk');
+  if(ht) sub.hrsTotal=parseFloat(ht.value)||0;
+  if(hw) sub.hrsWeek=parseFloat(hw.value)||0;
+  if(rk) sub.risk=rk.value;
+  saveState(); closeModal(); render();
+}
+
+function openStudyRateModal(){
+  var div=document.createElement('div');
+  div.innerHTML='<div class="pf"><label>XP per Hour of Study</label>'
+    +'<input class="inp" id="rate-inp" type="number" min="1" max="500" value="'+(S.studyXPRate||10)+'" /></div>'
+    +'<div style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:8px">'
+    +'Default: 10 XP/hr (0.5hr = 5, 1hr = 10, 2hr = 20)<br>Increase if you want faster XP gains.</div>'
+    +'<button class="btn btn-gold" onclick="S.studyXPRate=parseInt(document.getElementById(\'rate-inp\').value)||10;saveState();closeModal();render()">Save Rate</button>';
+  openModalEl('Edit Study XP Rate', div);
+}
+
+function openMissionModal(){
+  var div=document.createElement('div');
+  var html='';
+  S.mission.forEach(function(m){
+    html+='<div class="sl-row"><span class="sl-lbl" style="font-size:10px">'+m.label+'</span>'
+      +'<input class="sl-input" id="ms-'+m.id+'" type="range" min="0" max="100" step="1" value="'+m.pct+'" '
+      +'style="accent-color:'+m.color+'" oninput="document.getElementById(\'msv-'+m.id+'\').textContent=this.value" />'
+      +'<span class="sl-val" id="msv-'+m.id+'" style="color:'+m.color+'">'+m.pct+'</span></div>';
+  });
+  html+='<button class="btn btn-green" style="margin-top:8px" onclick="saveMission()">Save Mission</button>';
+  div.innerHTML=html;
+  openModalEl('Edit 3-Year Mission', div);
+}
+function saveMission(){
+  S.mission.forEach(function(m){ var el=document.getElementById('ms-'+m.id); if(el) m.pct=parseInt(el.value)||0; });
+  saveState(); closeModal(); render();
+}
+
+function openEditReviewModal(){
+  var rev=S.weeklyData;
+  var secs=[{l:'Wins This Week',k:'wins'},{l:'Failures / Misses',k:'failures'},{l:'Brutal Truth',k:'brutalTruth'},{l:'Next Week Focus',k:'nextWeekFocus'}];
+  var div=document.createElement('div');
+  var html='';
+  secs.forEach(function(sec){
+    html+='<div class="pf"><label>'+sec.l+'</label>'
+      +'<textarea class="inp" id="rv-'+sec.k+'" rows="2" style="resize:none">'+escHtml(rev[sec.k]||'')+'</textarea></div>';
+  });
+  html+='<div class="pf"><label>Week Score (0-100)</label>'
+    +'<input class="inp" id="rv-score" type="number" min="0" max="100" value="'+(rev.weekScore||0)+'" /></div>'
+    +'<button class="btn btn-gold" onclick="saveReviewEdit()">Save Review</button>';
+  div.innerHTML=html;
+  openModalEl('Edit Weekly Review', div);
+}
+function saveReviewEdit(){
+  var secs=[{k:'wins'},{k:'failures'},{k:'brutalTruth'},{k:'nextWeekFocus'}];
+  secs.forEach(function(sec){ var el=document.getElementById('rv-'+sec.k); if(el) S.weeklyData[sec.k]=el.value; });
+  var sc=document.getElementById('rv-score'); if(sc) S.weeklyData.weekScore=parseInt(sc.value)||0;
+  saveState(); closeModal(); render();
+}
+
+function openContextModal(){
+  var ctx=buildContext();
+  var div=document.createElement('div');
+  div.innerHTML='<div style="font-size:11px;color:var(--muted);line-height:1.8;margin-bottom:10px">'
+    +'1. Tap the text box below<br>2. Long-press - Select All - Copy<br>'
+    +'3. ChatGPT - Your Project - Settings - Custom Instructions - Paste</div>'
+    +'<textarea id="ctx-ta" readonly style="width:100%;height:200px;background:rgba(0,0,0,.4);border:1px solid rgba(167,139,250,.4);border-radius:7px;color:var(--text);font-family:var(--fm);font-size:10px;padding:10px;resize:none;outline:none;line-height:1.6">'+ctx+'</textarea>'
+    +'<button class="btn btn-green" style="margin-top:8px" onclick="tryCopyCtx()">Try Auto-Copy</button>'
+    +'<div style="font-size:10px;color:var(--muted);text-align:center;margin-top:5px;font-family:var(--fm)">If auto-copy fails: long-press text - Select All - Copy</div>';
+  openModalEl('Your ChatGPT Context', div);
+  setTimeout(function(){
+    var ta=document.getElementById('ctx-ta');
+    if(ta){ ta.onclick=function(){ta.focus();ta.select();}; ta.focus(); ta.select(); }
+  },100);
+}
+
+function tryCopyCtx(){
+  var ta=document.getElementById('ctx-ta');
+  if(!ta) return;
+  ta.focus(); ta.select();
+  try{
+    var ok=document.execCommand('copy');
+    if(ok){ alert('Copied! Now paste into:\nChatGPT - Your Project - Settings - Custom Instructions'); }
+    else { alert('Long-press the text box above, then Select All and Copy.'); }
+  }catch(e){ alert('Long-press the text box above, then Select All and Copy.'); }
+}
+
+// ============================================================
+// AI REVIEW
+// ============================================================
+function generateAIReview(){
+  var btn=document.querySelector('#content button[onclick="generateAIReview()"]');
+  if(btn){ btn.disabled=true; btn.textContent='Generating...'; }
+  var weak=S.subjects.filter(function(s){return s.risk==='critical'||s.risk==='review';}).map(function(s){return s.name+'('+s.hrsTotal+'h)';}).join(', ');
+  var strong=S.subjects.filter(function(s){return s.risk==='strong'||s.risk==='master';}).map(function(s){return s.name;}).join(', ');
+  var weekTotal=S.xpWeek.days.reduce(function(a,b){return a+b;},0);
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:'Weekly review for medical student:\n- Streak: '+S.streak+' days\n- Sleep: '+S.body.sleep+'h\n- Energy: '+S.body.energy+'/10\n- Weak: '+weak+'\n- Strong: '+strong+'\n- Week XP: '+weekTotal+'\n- Level: '+linearLevel(S.xp)+'\n\nReturn ONLY valid JSON:\n{"wins":"...","failures":"...","brutal_truth":"...","next_week":"...","week_score":70}\n\nMax 60 words each. Be specific and direct.'}]})
+  }).then(function(r){return r.json();}).then(function(d){
+    var txt=(d.content&&d.content[0]&&d.content[0].text)||'';
+    txt=txt.replace(/```json|```/g,'').trim();
+    try{
+      var p=JSON.parse(txt);
+      if(p.wins) S.weeklyData.wins=p.wins;
+      if(p.failures) S.weeklyData.failures=p.failures;
+      if(p.brutal_truth) S.weeklyData.brutalTruth=p.brutal_truth;
+      if(p.next_week) S.weeklyData.nextWeekFocus=p.next_week;
+      if(p.week_score) S.weeklyData.weekScore=p.week_score;
+      saveState(); render();
+    }catch(e){}
+    if(btn){ btn.disabled=false; btn.textContent='Regenerate AI Review'; }
+  }).catch(function(){ if(btn){ btn.disabled=false; btn.textContent='Generate AI Review'; } });
+}
+
+// ============================================================
+// UPDATE 1: DAILY SNAPSHOT FUNCTIONS
+// ============================================================
+function saveSnapshot(){
+  var winEl = document.getElementById('snap-win');
+  var mistakeEl = document.getElementById('snap-mistake');
+  if(!S.snapshot) S.snapshot = {date:todayISO(),win:'',mistake:'',emotion:''};
+  S.snapshot.date = todayISO();
+  if(winEl) S.snapshot.win = winEl.value;
+  if(mistakeEl) S.snapshot.mistake = mistakeEl.value;
+  saveState();
+}
+
+function setEmotionEl(btn){
+  var em = btn.getAttribute('data-em');
+  if(!em) return;
+  setEmotion(em);
+}
+
+function setEmotion(em){
+  if(!S.snapshot) S.snapshot = {date:todayISO(),win:'',mistake:'',emotion:''};
+  S.snapshot.date = todayISO();
+  // Toggle off if already selected
+  S.snapshot.emotion = S.snapshot.emotion === em ? '' : em;
+  saveState();
+  render();
+}
+
+// ============================================================
+// UPDATE 2: RESISTANCE TAGGING FUNCTIONS
+// ============================================================
+function openResistanceModal(taskId){
+  var task = S.tasks.find(function(t){ return t.id===taskId; });
+  if(!task) return;
+  var RTAGS = ['Tired','Overwhelmed','Distracted','Perfectionism','Fear','Unclear','Low Motivation','Emotional Resistance','Social Media','Poor Sleep'];
+  var div = document.createElement('div');
+  var html = '<div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5">What is making this task hard to start or complete?</div>'
+    +'<div style="font-size:12px;color:var(--text);margin-bottom:8px;font-style:italic">'+escHtml(task.text.slice(0,60))+(task.text.length>60?'...':'')+'</div>'
+    +'<div class="chip-grid">';
+  RTAGS.forEach(function(tag){
+    var on = task.resistance === tag ? ' r-on' : '';
+    html += '<button class="e-chip'+on+'" data-tag="'+tag+'" data-tid="'+taskId+'" onclick="handleResistanceChip(this)">'+tag+'</button>';
+  });
+  html += '</div>';
+  if(task.resistance){
+    html += '<div style="margin-top:10px;display:flex;gap:6px">'
+      +'<button class="btn btn-red btn-sm" data-tid="'+taskId+'" onclick="clearTaskResistance(this)">Clear Tag</button>'
+      +'<button class="btn btn-green btn-sm" onclick="closeModal()">Done</button>'
+      +'</div>';
+  } else {
+    html += '<div style="margin-top:8px"><button class="btn btn-xs" onclick="closeModal()">Cancel</button></div>';
+  }
+  div.innerHTML = html;
+  openModalEl('Resistance Tag', div);
+}
+
+function clearTaskResistance(btn){
+  var tid = parseInt(btn.getAttribute('data-tid'));
+  setTaskResistance(tid, '', null);
+  closeModal();
+}
+
+function handleResistanceChip(btn){
+  var tag = btn.getAttribute('data-tag');
+  var tid = parseInt(btn.getAttribute('data-tid'));
+  setTaskResistance(tid, tag, btn);
+}
+
+function setTaskResistance(taskId, tag, btn){
+  var task = S.tasks.find(function(t){ return t.id===taskId; });
+  if(!task) return;
+  task.resistance = tag;
+  // Log to resistance history for pattern analysis
+  if(tag){
+    S.resistanceLog.unshift({
+      date: todayISO(),
+      tag: tag,
+      taskText: task.text.slice(0,40),
+      time: new Date().getHours()+':'+(('0'+new Date().getMinutes()).slice(-2))
+    });
+    // Keep last 90 entries
+    if(S.resistanceLog.length > 90) S.resistanceLog = S.resistanceLog.slice(0,90);
+  }
+  saveState();
+  // Update chip visuals in modal without full re-render
+  if(btn){
+    var allChips = btn.parentNode.querySelectorAll('.e-chip');
+    allChips.forEach(function(ch){ ch.classList.remove('r-on'); });
+    if(tag) btn.classList.add('r-on');
+  }
+  render();
+  if(tag) closeModal();
+}
+
+// Also allow tagging a general resistance day (not task-specific)
+function logDayResistance(tag){
+  S.resistanceLog.unshift({
+    date: todayISO(),
+    tag: tag,
+    taskText: 'General day resistance',
+    time: new Date().getHours()+':'+(('0'+new Date().getMinutes()).slice(-2))
+  });
+  if(S.resistanceLog.length > 90) S.resistanceLog = S.resistanceLog.slice(0,90);
+  saveState();
+  showToast('Resistance tagged: '+tag);
+  render();
+}
+
+// ============================================================
+// UPDATE 3: PRIORITY FLAG FUNCTIONS
+// ============================================================
+function openPriorityModal(){
+  var PRIORITIES = ['Exam Survival','Anatomy Mastery','Biochemistry Blitz','Discipline Recovery','Sleep Stabilization','Consistency Rebuild','Focus Recovery','Physical Reset','Revision Phase','Burnout Recovery','Communication Practice','Memory Building'];
+  var div = document.createElement('div');
+  var html = '<div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5">What is your main focus right now? Only one active at a time.</div>'
+    +'<div class="chip-grid">';
+  PRIORITIES.forEach(function(p){
+    var on = S.currentPriority === p ? ' on' : '';
+    html += '<button class="e-chip'+on+'" data-p="'+p+'" onclick="setPriority(this)">'+p+'</button>';
+  });
+  html += '</div>'
+    +'<div style="margin-top:10px">'
+    +'<label class="snap-label">Or type a custom priority:</label>'
+    +'<div style="display:flex;gap:6px;margin-top:3px">'
+    +'<input class="snap-inp" id="custom-priority" placeholder="e.g. Pharmacology Sprint" value="'+(S.currentPriority||'')+'" />'
+    +'<button class="btn btn-gold btn-sm btn-auto" style="width:auto;padding:6px 10px" onclick="saveCustomPriority()">Set</button>'
+    +'</div></div>'
+    +(S.currentPriority?'<button class="btn btn-red btn-sm" style="margin-top:8px" onclick="clearPriority()">Clear Priority</button>':'');
+  div.innerHTML = html;
+  openModalEl('Current Main Priority', div);
+}
+
+function setPriority(btn){
+  var p = btn.getAttribute('data-p');
+  if(!p) return;
+  S.currentPriority = S.currentPriority === p ? '' : p;
+  saveState();
+  closeModal();
+  render();
+}
+
+function clearPriority(){
+  S.currentPriority='';
+  saveState(); closeModal(); render();
+}
+
+function saveCustomPriority(){
+  var inp = document.getElementById('custom-priority');
+  if(inp && inp.value.trim()){
+    S.currentPriority = inp.value.trim();
+    saveState();
+    closeModal();
+    render();
+  }
+}
+
+
+// ============================================================
+// CONTEXT BUILDER
+// ============================================================
+function buildContext(){
+  var today = todayISO();
+  var ti = todayIdx();
+  var sevenAgo = new Date(); sevenAgo.setDate(sevenAgo.getDate()-7);
+
+  // Subjects with hours logged only
+  var subjsAll = S.subjects.filter(function(s){ return (s.hrsTotal||0)>0; });
+  var atRisk = subjsAll.filter(function(s){ return s.risk==='critical'||s.risk==='review'; });
+  var atStrong = subjsAll.filter(function(s){ return s.risk==='strong'||s.risk==='master'||s.risk==='solid'; });
+  var atRiskStr = atRisk.map(function(s){ return s.name+' ('+s.hrsTotal+'h, '+s.risk+')'; }).join(', ')||'None';
+  var atStrongStr = atStrong.map(function(s){ return s.name+' ('+s.hrsTotal+'h)'; }).join(', ')||'None';
+
+  // Stats
+  var weakestKey = STAT_KEYS.reduce(function(a,b){ return (S.stats[a]||0)<(S.stats[b]||0)?a:b; });
+  var strongestKey = STAT_KEYS.reduce(function(a,b){ return (S.stats[a]||0)>(S.stats[b]||0)?a:b; });
+  var statsStr = STAT_KEYS.map(function(k){ return STAT_LABELS[k]+': '+Math.round(S.stats[k]||0); }).join(', ');
+
+  // Today XP log
+  var todayXP = S.xpLog.entries.reduce(function(a,b){ return a+b.xp; },0);
+  var loggedToday = S.xpLog.entries.length>0;
+  var todayActivities = S.xpLog.entries.slice(0,8).map(function(e){ return e.src+' (+'+e.xp+')'; }).join(', ')||'Nothing logged yet';
+  var streakStatus = loggedToday ? 'Protected' : 'NOT PROTECTED - nothing logged today';
+  var weekTotal = S.xpWeek.days.reduce(function(a,b){ return a+b; },0);
+
+  // Tasks
+  var pending = S.tasks.filter(function(t){ return !t.done; });
+  var overdue = S.tasks.filter(function(t){ return t.due&&!t.done&&t.due<today; });
+  var pendingStr = pending.length>0
+    ? pending.map(function(t){ return '['+t.q+'] '+t.text+(t.due?' due:'+t.due:'')+(t.resistance?' [R:'+t.resistance+']':''); }).join('\n')
+    : 'All tasks complete';
+
+  // Week-by-day table
+  var wh = S.weekHistory||{days:[]};
+  var weekRows = [];
+  DAYS.forEach(function(dayName,i){
+    var snap2 = (wh.days&&wh.days[i])||{sleep:0,energy:0,studyHrs:0,focus:0,xp:0};
+    var isT = i===ti;
+    var sl=isT?(S.body.sleep||0):(snap2.sleep||0);
+    var en=isT?(S.body.energy||0):(snap2.energy||0);
+    var st=isT?(S.body.studyHrs||0):(snap2.studyHrs||0);
+    var fc=isT?(S.body.focus||0):(snap2.focus||0);
+    var xp=S.xpWeek.days[i]||0;
+    if(sl>0||en>0||xp>0||st>0){
+      weekRows.push(dayName+(isT?' (TODAY)':'')+': Sleep '+sl+'h, Energy '+en+'/10, Study '+st+'h, Focus '+fc+'%, XP +'+xp);
+    }
+  });
+  var weekTableStr = weekRows.length>0 ? weekRows.join('\n') : 'No week data yet - log body metrics daily';
+
+  // Weekly review
+  var wr = S.weeklyData;
+  var reviewStr = (wr.wins||wr.failures||wr.nextWeekFocus)
+    ? 'Score: '+wr.weekScore+'/100\nWins: '+(wr.wins||'not written')+'\nFailures: '+(wr.failures||'not written')+'\nNext focus: '+(wr.nextWeekFocus||'not written')
+    : 'Not yet generated';
+
+  // UPDATE 1: Daily Snapshot - today + last 6 days history
+  var snap = S.snapshot||{win:'',mistake:'',emotion:''};
+  var snapToday = (snap.win||snap.mistake||snap.emotion)
+    ? 'Emotion: '+(snap.emotion||'not set')+'\nWin: '+(snap.win||'not recorded')+'\nMistake: '+(snap.mistake||'not recorded')
+    : 'Not yet filled today';
+  var snapHistory = (S.snapshotHistory||[]).slice(0,6).map(function(s2){
+    return s2.date+': Emotion='+s2.emotion+', Win='+s2.win.slice(0,40)+', Mistake='+s2.mistake.slice(0,40);
+  }).join('\n');
+  var weekEmotions = [snap.emotion].concat((S.snapshotHistory||[]).slice(0,6).map(function(s2){return s2.emotion;})).filter(Boolean);
+  var emotionFreq = {};
+  weekEmotions.forEach(function(em){ emotionFreq[em]=(emotionFreq[em]||0)+1; });
+  var topEmotion = Object.keys(emotionFreq).sort(function(a,b){return emotionFreq[b]-emotionFreq[a];})[0]||'Not tracked yet';
+  var negEmotions = weekEmotions.filter(function(em){ return ['Tired','Overwhelmed','Anxious','Distracted','Frustrated','Drained'].indexOf(em)>-1; });
+  var emotionTrend = negEmotions.length>=3 ? 'WARNING: '+negEmotions.length+' negative emotional days this week ('+negEmotions.join(', ')+')' : 'Stable - '+negEmotions.length+' negative day(s) this week';
+
+  // UPDATE 2: Resistance patterns
+  var recentR = (S.resistanceLog||[]).filter(function(r){ return r.date&&new Date(r.date)>=sevenAgo; });
+  var rCounts = {};
+  recentR.forEach(function(r){ if(r.tag) rCounts[r.tag]=(rCounts[r.tag]||0)+1; });
+  var rSorted = Object.keys(rCounts).sort(function(a,b){ return rCounts[b]-rCounts[a]; });
+  var resistanceStr = rSorted.length>0
+    ? rSorted.map(function(t){ return t+' (x'+rCounts[t]+')'; }).join(', ')
+    : 'No resistance tags logged this week';
+  var taskResistance = S.tasks.filter(function(t){return t.resistance;}).map(function(t){ return '['+t.q+'] '+t.text.slice(0,30)+' -> '+t.resistance; }).join('\n')||'None';
+
+  // UPDATE 3: Current priority
+  var priorityStr = S.currentPriority || 'Not set';
+
+  return '=== JARVIS OS - MY LIFE CONTEXT ===\n'
+    +'[Read this silently. Do not summarize it. Respond to my question directly using this as background.]\n\n'
+    +'IDENTITY\n'
+    +'Name: '+S.name+' | '+S.year+'\n'
+    +'Level: '+linearLevel(S.xp)+' | XP: '+S.xp.toLocaleString()+' | Streak: '+S.streak+' days ('+streakStatus+')\n'
+    +'Generated: '+new Date().toDateString()+', '+DAYS[ti]+'\n\n'
+    +'CURRENT MAIN PRIORITY: '+priorityStr+'\n\n'
+    +'TODAY ('+DAYS[ti]+')\n'
+    +'Sleep: '+S.body.sleep+'h | Energy: '+S.body.energy+'/10 | Study: '+S.body.studyHrs+'h | Focus: '+S.body.focus+'%\n'
+    +'XP today: '+todayXP+' | Activities: '+todayActivities+'\n\n'
+    +'THIS WEEK: '+weekTotal+' XP earned\n\n'
+    +'WEEK BREAKDOWN\n'
+    +weekTableStr+'\n\n'
+    +'DAILY SNAPSHOT TODAY\n'
+    +snapToday+'\n\n'
+    +(snapHistory?'SNAPSHOT HISTORY (last 6 days)\n'+snapHistory+'\n\n':'')
+    +'EMOTIONAL TREND THIS WEEK\n'
+    +'Most common: '+topEmotion+'\n'
+    +emotionTrend+'\n\n'
+    +'RESISTANCE PATTERNS THIS WEEK\n'
+    +'Most frequent: '+resistanceStr+'\n'
+    +(taskResistance!=='None'?'Active task resistance:\n'+taskResistance+'\n':'')+'\n'
+    +'CHARACTER STATS\n'
+    +statsStr+'\n'
+    +'Weakest: '+STAT_LABELS[weakestKey]+' ('+Math.round(S.stats[weakestKey]||0)+') | Strongest: '+STAT_LABELS[strongestKey]+' ('+Math.round(S.stats[strongestKey]||0)+')\n\n'
+    +'MEDICAL SUBJECTS\n'
+    +'At risk: '+atRiskStr+'\n'
+    +'Strong: '+atStrongStr+'\n\n'
+    +'PENDING TASKS\n'
+    +pendingStr+'\n'
+    +(overdue.length>0?'\nOVERDUE: '+overdue.map(function(t){return t.text;}).join(', ')+'\n':'')+'\n'
+    +'WEEKLY REVIEW\n'
+    +reviewStr+'\n\n'
+    +'MY GOALS (priority order)\n'
+    +'1. Exceptional doctor | 2. Strong body | 3. Disciplined | 4. Better communication | 5. Strong memory | 6. Psychology | 7. Peaceful & proud\n\n'
+    +'MY FEARS: feeling behind, wasting potential, future regret\n\n'
+    +'COACHING INSTRUCTIONS\n'
+    +'- Use my actual data above. Never ask me to repeat context.\n'
+    +'- Be direct, strategic, practical - no empty motivation.\n'
+    +'- Priority order: Medical > Discipline > Health > Communication > Memory\n'
+    +'- Reference my current priority ('+priorityStr+') when giving advice\n'
+    +'- Notice behavioral patterns: resistance tags, emotional trends, consistency gaps\n'
+    +'=== END ===';
+}
+
+// ============================================================
+// RADAR SVG
+// ============================================================
+function buildRadarSVG(){
+  var r=70,cx=100,cy=100;
+  var n=STAT_KEYS.length;
+  // Scale radar to current max stat so it always fits
+  var radarMax = Math.max.apply(null, STAT_KEYS.map(function(k){return S.stats[k]||0;}).concat([100]));
+  var angles=STAT_KEYS.map(function(_,i){ return (i/n)*Math.PI*2-Math.PI/2; });
+  var pts=STAT_KEYS.map(function(k,i){ var rv=(S.stats[k]||0)/radarMax*r; return (cx+rv*Math.cos(angles[i])).toFixed(1)+','+(cy+rv*Math.sin(angles[i])).toFixed(1); }).join(' ');
+  var grids=[0.25,0.5,0.75,1].map(function(sc){ return angles.map(function(a){ return (cx+r*sc*Math.cos(a)).toFixed(1)+','+(cy+r*sc*Math.sin(a)).toFixed(1); }).join(' '); });
+  var svg='<svg viewBox="0 0 200 200" width="180" height="180">';
+  grids.forEach(function(gp){ svg+='<polygon points="'+gp+'" fill="none" stroke="rgba(0,200,255,.07)" stroke-width="1"/>'; });
+  angles.forEach(function(a,i){ svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+r*Math.cos(a)).toFixed(1)+'" y2="'+(cy+r*Math.sin(a)).toFixed(1)+'" stroke="rgba(0,200,255,.08)" stroke-width="1"/>'; });
+  svg+='<polygon points="'+pts+'" fill="rgba(0,200,255,.15)" stroke="#00c8ff" stroke-width="1.5"/>';
+  STAT_KEYS.forEach(function(k,i){
+    var lx=(cx+(r+14)*Math.cos(angles[i])).toFixed(1);
+    var ly=(cy+(r+14)*Math.sin(angles[i])).toFixed(1);
+    svg+='<text x="'+lx+'" y="'+ly+'" fill="rgba(184,212,232,.55)" font-size="8" text-anchor="middle" dominant-baseline="middle" font-family="monospace">'+STAT_LABELS[k].slice(0,4)+'</text>';
+  });
+  svg+='</svg>';
+  return svg;
+}
+
+// ============================================================
+// COACH (inline in review - separate modal)
+// ============================================================
+var _chatHistory = [{role:'ai',txt:'JARVIS OS online.\n\nYour profile is loaded. What do you need today?'}];
+var _chatLoading = false;
+
+var _COACH_SYS = 'You are JARVIS OS - elite personal AI coach for a medical/Ayurveda student building a 3-year transformation to become an exceptional doctor. Sharp, direct, no fluff. Under 180 words unless depth needed. Diagnose before advising. Highest leverage first.';
+
+// Keep coach accessible via HQ or can add tab back
+// For now expose via quick buttons in review
+
+// ============================================================
+// HELPER
+// ============================================================
+function escHtml(str){
+  if(!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+// MAIN RENDER
+// ============================================================
+function render(){
+  renderHeader();
+  renderNav();
+  if(_screen==='hq') renderHQ();
+  else if(_screen==='tasks') renderTasks();
+  else if(_screen==='stats') renderStats();
+  else if(_screen==='study') renderStudy();
+  else if(_screen==='review') renderReview();
+  // Scroll to top on screen change
+  var c=document.getElementById('content');
+  if(c) c.scrollTop=0;
+}
+
+// ============================================================
+// MIDNIGHT RESET CHECKER
+// ============================================================
+function startMidnightChecker(){
+  function check(){
+    var now=new Date();
+    var today=todayISO();
+    var mon=getMonday();
+    var needsRender=false;
+    if(S.body.lastReset!==today){ S.body={energy:0,sleep:0,studyHrs:0,focus:0,lastReset:today}; needsRender=true; }
+    if(S.xpLog.date!==today){ S.xpLog={date:today,entries:[]}; needsRender=true; }
+    if(S.xpWeek.weekStart!==mon){ S.xpWeek={weekStart:mon,days:[0,0,0,0,0,0,0]}; needsRender=true; }
+    S.subjects.forEach(function(s){ if(s.weekStart!==mon){s.hrsWeek=0;s.weekStart=mon;needsRender=true;} });
+    if(needsRender){ saveState(); render(); }
+  }
+  // Check every minute
+  setInterval(check, 60000);
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+window.onload = function(){
+  loadState();
+  runResets();
+  render();
+  startMidnightChecker();
+  // Streak warning check every 5 min
+  setInterval(function(){
+    var hour=new Date().getHours();
+    if(hour>=21&&S.xpLog.entries.length===0) render();
+  },300000);
+};
+</script>
+</body>
+</html>
